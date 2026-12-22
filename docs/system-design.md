@@ -89,6 +89,19 @@ The IDesign decomposition of ha-ems ([ADR 0001](adr/0001-idesign-method.md)). Te
 | Another car replaces this one | Other entities are mapped in the config flow. No component changes |
 | The home battery arrives | Expected: a BatteryAccess is added, the BalanceEngine divides solar surplus and headroom over two flexible assets, the ProfileEngine gains Battery first and the ControlManager writes a second setpoint. The PlanningEngine may become an optimiser ([ADR 0005](adr/0005-profiles-choose-charge-modes.md)) |
 
+## Guard
+
+Guard is steps 9 and 10 of the control cycle above. It adds no call, so the diagram of Steer shows its call chain.
+
+### Step 9: ProtectionEngine
+
+| Value | Computed by | As |
+|---|---|---|
+| Household baseline | BalanceEngine, step 6 | A power |
+| Headroom | ProtectionEngine | A power: the peak limit minus the safety margin and the household baseline. Converted to a current for the comparison with the wanted current |
+| Quarter-hour budget | ProtectionEngine | An energy: the peak limit times 15 min, minus what the quarter-hour average says was imported so far |
+| Fuse clamp | ProtectionEngine | A current: the fuse rating minus the other current on the phase and the fuse margin |
+
 ## Planner triggers
 
 The planner runs on every quarter-hour boundary and on each trigger below. The PlanManager takes triggers within 2 s together: the run starts 2 s after the first.
@@ -121,6 +134,7 @@ Detail below the level of an ADR.
 | ha-ems does not recognise a car that stops by itself. It keeps writing the setpoint of the charge mode | The setpoint stays within the headroom and the fuse clamp, so a car that draws again fits. It replaces the earlier rule that ha-ems does not raise the current for such a car |
 | The fuse margin is a setting in amperes, default 4 A. It covers the meter's error and what switches on between two control cycles. A larger jump can put the house above the fuse rating for at most one control cycle | A margin as large as the largest appliance would cost kilowatts of charging every night, and a breaker carries a short overshoot. 4 A instead of the 2 A of smart-charging: with the peak limit in force the house rarely comes that close to the fuse, so the extra margin costs little |
 | The default maximum age of the meter stays 90 s ([ADR 0007](adr/0007-safety-net-outside-ha-ems.md)). For a meter entity that is written every second, the user documentation advises one control cycle (10 s) | Within the maximum age the last setpoint holds with no fuse clamp, so a short value shortens the blind time. A false stale costs little: the minimum current until the first fresh reading, and no stop. 90 s stays the default because some sources write only every 30 s |
+| The ProtectionEngine computes the headroom and the quarter-hour budget from the household baseline the BalanceEngine gives. The facts show them as power and energy | Everything of the grid operator's peak rule stays in one Engine, and the BalanceEngine does not know the peak limit. Dividing the headroom over two flexible assets is decided when the home battery arrives |
 | The interval of the control cycle is a setting | It is a control interval tied to the charger's validity time, not the polling of a device |
 | Liveness is recorded | At 10 s it writes 8,640 recorder rows a day. An integration cannot keep its own state out of the recorder, so the user documentation gives the exclusion. Values that change every cycle are not recorded as attributes |
 
