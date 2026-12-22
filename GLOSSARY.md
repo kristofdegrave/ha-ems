@@ -82,6 +82,9 @@ The power left for the **flexible assets**: the **peak limit** minus the **safet
 The hard, instantaneous limit on the grid connection current, above every profile.
 _Avoid_: fuse protection
 
+**Fuse margin**:
+The current the **fuse clamp** keeps free under the fuse rating, set apart from the **safety margin**.
+
 ## Assets and vehicles
 
 **Flexible asset**:
@@ -118,7 +121,7 @@ The **charge mode** that follows the **solar surplus** with no grid top-up outsi
 The **charge mode** that charges at a current the user sets.
 
 **Respect peak**:
-The **input** of **Fixed** that says whether it stays under the **peak target**. When off, only the **fuse clamp** limits it.
+The **input** of **Fixed** that says whether it stays within the **headroom**. When off, only the **fuse clamp** limits it.
 
 **CapTar**:
 The **charge mode** that charges as fast as the **headroom** allows.
@@ -127,14 +130,14 @@ The **charge mode** that charges as fast as the **headroom** allows.
 The **charge mode** that does not charge.
 
 **Profile**:
-A named strategy that sets the priority order between goals and between **flexible assets**, and so decides who chooses the **charge mode**: **Manual**, **Deadline first** or **Optimized**.
+A named strategy that sets the priority order between goals and between **flexible assets**, and so decides who chooses the **charge mode**: **Manual**, **Deadline first** or **Optimized**, and later **Battery first**.
 _Avoid_: mode (that is the charge mode)
 
 **Manual**:
 The **profile** in which the user chooses the **charge mode**.
 
 **Deadline first**:
-The **profile** that plans like **Optimized** but puts the **deadline** before cost: its own **time margin**, no **target margin** and its own **peak ceiling**.
+The **profile** that plans like **Optimized** but puts the **deadline** before cost: its own **time margin**, which it never uses up, no **target margin** and its own **peak ceiling**.
 
 **Optimized**:
 The **profile** that reaches the **SOC target** by the **deadline** at the lowest cost.
@@ -144,10 +147,10 @@ _Avoid_: Cheapest
 The **profile**, to come with the **home battery**, that gives it the **solar surplus** before the car.
 
 **Catch-up rule**:
-Waiting for sun is allowed only while the grid can still deliver the missing energy under the **peak target**: before the **deadline** in **Optimized**, before the **deadline** minus the **time margin** in **Deadline first**.
+The rule that waiting for sun is allowed only while the grid can still deliver the missing energy under the **peak target**: before the **deadline** in **Optimized**, before the **deadline** minus the **time margin** in **Deadline first**.
 
 **Planner**:
-The slow layer of ha-ems, which chooses the **charge mode** per quarter-hour over the **horizon** as the active **profile** directs.
+The slow layer of ha-ems, which sets the **charge mode** per quarter-hour over the **horizon** as the active **profile** directs, by planning the quarter-hours that charge from the grid.
 
 **Real-time loop**:
 The fast layer of ha-ems, which runs the chosen **charge mode** and applies **peak protection** and the **fuse clamp** in every cycle.
@@ -180,7 +183,7 @@ The power needed to reach the SOC target by the deadline, counting charging loss
 The time before the **deadline** by which charging aims to be finished. **Optimized** and **Deadline first** each have their own.
 
 **Horizon**:
-The period from now until the deadline.
+The period from now until the deadline, or 24 h ahead without one.
 
 **Solar reserve**:
 The part of the **SOC target** left for expected solar to fill within the **horizon**, instead of charging it from the grid.

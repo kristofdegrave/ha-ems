@@ -1,12 +1,12 @@
 # Safety net: ha-ems guards, the charger falls back
 
-ha-ems applies the fuse clamp and the peak limit in every cycle, but it is not the last line of defence. It reacts in seconds and can hang or restart. The fallback lives in the charger, and ha-ems exposes the fact that lets it trigger.
+ha-ems applies the fuse clamp and peak protection in every cycle, but it is not the last line of defence. It reacts in seconds and can hang or restart. The fallback lives in the charger, and ha-ems exposes the fact that lets it trigger. This record also fixes what ha-ems does on stale readings and in simulation.
 
 | Layer | Owner | Behaviour |
 |---|---|---|
 | Fuse clamp | ha-ems | Per phase, in every charge mode: the charger gets at most the fuse rating minus the other current on that phase minus a fuse margin, configured separately from the safety margin. The busiest phase decides |
-| Liveness | ha-ems | A fact holds the time of the last control cycle outside simulation. It gets a new time in every such cycle, after the setpoint of that cycle is written, and the cycle is well inside the charger's validity time. It is unknown until the first such cycle after a start or reload, and it is not restored |
-| Heartbeat | HA config | Forwards the setpoint to the charger each time the liveness fact gets a new time, and never on a change of the setpoint entity alone. A change to or from unknown or unavailable forwards nothing |
+| Liveness | ha-ems | A fact holds the time of the last control cycle outside simulation. It gets a new value in every such cycle, never the same value twice, after the setpoint of that cycle is written. The cycle interval is well below the charger's validity time. It is unknown until the first such cycle after a start or reload, and it is not restored |
+| Heartbeat | HA config | Forwards the setpoint to the charger each time the liveness fact gets a new value, and never on a change of the setpoint entity alone. A change to or from unknown or unavailable forwards nothing |
 | Safe current | Charger | When the setpoint is not renewed within the validity time, the charger falls back to its safe current |
 
 The Alfen documents this fallback: validity time 60 s by default, safe current set in the ACE Service Installer, both read-only over Modbus ("Configuration Guide, Modbus for ACE", v1.0, 05/2025).
@@ -17,11 +17,11 @@ Heartbeat, validity time and safe current are the charger's own terms, not ha-em
 
 ## Stale readings
 
-A mapped entity that is unavailable or unknown is stale at once. Only the meter and the charger also have a maximum age, measured from their last report (`last_reported`, not the last change) and configured with the mapping (default 90 s for the meter and 180 s for the charger; as guidance, at least twice the source's reporting interval). It can be switched off for a source that reports only when its value changes. A price or a forecast can hold for hours and is never stale by age. ha-ems falls back to the cautious side and exposes the fallback as a fact.
+A mapped entity that is unavailable or unknown is stale at once. Only the meter and the charger also have a maximum age, measured from their last report (`last_reported`, not the last change) and configured with the mapping (default 90 s for the meter and 180 s for the charger; as guidance, at least twice the source's reporting interval). The maximum age can be switched off for a source that reports only when its value changes. A price or a forecast can hold for hours and is never stale by age. ha-ems falls back to the cautious side and exposes the fallback as a fact.
 
 | Mapped entity | Fallback |
 |---|---|
-| Meter | The last setpoint holds until the meter is stale. Then minimum current, and a stop 5 min after it went stale. The first fresh reading resumes normal control; after a stop, cooldown and the start condition apply |
+| Meter | While the meter is silent but within its maximum age, the last setpoint holds. Once it is stale (at once when unavailable or unknown): minimum current, and a stop a fixed 5 min after it went stale. The first fresh reading resumes normal control; after a stop, cooldown and the start condition apply |
 | Charger | Keep writing the setpoint, expose "charger not responding" |
 | Vehicle SOC | Once a value was read in the charge session: estimate from the energy the charger delivered. Before that: guest mode ([ADR 0005](0005-profiles-choose-charge-modes.md)) |
 | Price | Last week's prices ([ADR 0006](0006-price-curve-from-all-in-entities.md)) |
@@ -29,7 +29,7 @@ A mapped entity that is unavailable or unknown is stale at once. Only the meter 
 
 ## Simulation
 
-ha-ems has a "simulation" switch. While on, ha-ems computes everything and exposes what it would do, but writes no setpoint. It is on at first setup. ha-ems saves the switch's state at every change and restores it after a restart. The switch is on when nothing can be restored. Simulation can run next to an existing controller, and two controllers never write to the same charger. Because liveness gets no new time, turning simulation on stops the heartbeat and the charger falls back to its safe current. While another controller still drives the charger, that controller's heartbeat is not tied to the liveness fact.
+ha-ems has a "simulation" switch. While on, ha-ems computes everything and exposes what it would do, but writes no setpoint. It is on at first setup. ha-ems saves the switch's state at every change and restores it after a restart. The switch is on when nothing can be restored. Simulation can run next to an existing controller, and two controllers never write to the same charger. Because liveness gets no new time, turning simulation on stops the heartbeat and the charger falls back to its safe current. Another controller that still drives the charger keeps its own heartbeat, so the charger does not fall back.
 
 ## Why
 
