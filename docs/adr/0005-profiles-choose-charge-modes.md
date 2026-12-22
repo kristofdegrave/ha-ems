@@ -1,4 +1,4 @@
-# Planner and real-time loop: profiles choose charge modes
+# Charging decisions: profiles choose charge modes
 
 ha-ems decides in two parts, so that a charge mode says how to charge and a profile says when. The planner sets the charge mode per quarter-hour as the active profile directs; under Manual the user sets it. The real-time loop runs that charge mode and guards the limits: the fuse clamp always, peak protection except in Fixed with respect peak off.
 
@@ -16,7 +16,37 @@ A charge mode behaves the same under every profile.
 
 Defaults: hold time 5 min, cooldown 2 min.
 
-When the headroom is below the minimum current, CapTar and Fixed with "respect peak" on stay at the minimum current for the hold time and then stop. Peak protection stops them at once when the quarter-hour budget no longer covers the minimum current until the quarter-hour ends.
+When the headroom is below the minimum current, CapTar and Fixed with "respect peak" on stay at the minimum current for the hold time and then stop. Peak protection stops any charge mode it guards at once when the quarter-hour budget no longer covers the minimum current until the quarter-hour ends.
+
+## Profiles
+
+Optimized and Deadline first are one planner with two sets of settings.
+
+| Setting | Optimized | Deadline first |
+|---|---|---|
+| Time margin | Default 1 h | Default 2 h |
+| The catch-up rule counts the time up to | The deadline | The deadline minus the time margin |
+| Uses the time margin ([ADR 0004](0004-objective-and-peak-policy.md)) | Before the peak limit is raised | Only after the peak limit is raised |
+| Target margin | Applies | None |
+| Peak ceiling | The configured maximum | Its own configured maximum ([ADR 0004](0004-objective-and-peak-policy.md)) |
+
+Manual is the third profile. A fourth, Battery first, comes with the home battery.
+
+## Deadline
+
+The deadline is the next departure time, from a departure time per weekday. The "last day home" date names the last day the vehicle stays home: the deadline is then the first departure time on a later day. A weekday without a departure time is skipped. A mapped entity can override the deadline in a later version.
+
+## Planner
+
+The planner plans only the quarter-hours that charge from the grid. Sun needs no plan: the next section gives the charge mode of every other quarter-hour.
+
+| Rule | Content |
+|---|---|
+| Ranking | Cheapest first, on the price curves of [ADR 0006](0006-price-curve-from-all-in-entities.md): expected solar surplus counts at the export price, grid at the import price |
+| Expected solar surplus | The solar forecast times the forecast factor (default 100%), less the household baseline |
+| Waiting for sun | Only within the catch-up rule |
+| Equal prices | The latest quarter-hours before the deadline minus the time margin |
+| Re-planning | On what was actually charged, and when real prices replace an estimate |
 
 ## Which charge mode applies
 
@@ -30,8 +60,6 @@ Under Optimized and Deadline first, for a managed vehicle whose SOC was reported
 | From the SOC target to the solar max | SolarOnly |
 | At the solar max | Off |
 
-The planner plans only the grid quarter-hours; the table gives the charge mode of every other one. It ranks all quarter-hours cheapest first: expected solar surplus counts at the export price, grid at the import price, on the price curves of [ADR 0006](0006-price-curve-from-all-in-entities.md). Among equal prices it takes the latest quarter-hours before the deadline minus the time margin. The expected solar surplus is the solar forecast times the forecast factor (default 100%), less the household baseline, and waiting for it stays within the catch-up rule. The planner re-plans on what was actually charged.
-
 | Other case | Behaviour |
 |---|---|
 | Manual | The charge mode the user picked holds, at once and without the SOC wait time. Nothing is planned, and the peak limit stays at the peak target |
@@ -41,42 +69,24 @@ The planner plans only the grid quarter-hours; the table gives the charge mode o
 | Managed vehicle with no departure time on any weekday | There is no deadline. The planner takes the cheapest grid quarter-hours of the next 24 h up to the SOC target, and the peak limit is never raised |
 | The SOC goes unavailable after it was reported | The SOC is estimated ([ADR 0007](0007-safety-net-outside-ha-ems.md)) and the vehicle stays planned |
 
-Any number the SOC entity reports after plug-in counts, the same number included. The wait can be switched off per vehicle, for a source that does not report an unchanged value: the value shown at plug-in then counts. What ha-ems knows of the charge session survives a restart.
+The SOC wait can be switched off per vehicle, for a source that does not report an unchanged value: the value shown at plug-in then counts. What ha-ems knows of the charge session survives a restart.
 
 ## Charge limit
 
-For a managed vehicle ha-ems writes the car's charge limit, under every profile, so that the car itself stops.
+For a managed vehicle ha-ems writes the car's charge limit, under every profile and outside simulation, so that the car itself stops.
 
 | Situation | Charge limit |
 |---|---|
 | Below the SOC target | The SOC target |
-| At the SOC target with solar surplus under Optimized or Deadline first, or SolarOnly picked under Manual | The solar max |
+| At the SOC target, when there is solar surplus (Optimized, Deadline first) or SolarOnly is picked (Manual) | The solar max |
 | Any other charge mode under Manual | The SOC target |
 | No surplus for a configured time, or sunset | Back to the SOC target |
-| SOC unknown | The SOC target, never the solar max |
-| The charge limit changes without a write by ha-ems | The user set it: it becomes the temporary target until unplug, and ha-ems leaves it |
+| No SOC reported in this charge session | The SOC target, never the solar max |
+| The charge limit changes without a write by ha-ems | The user set it: it becomes the temporary target until unplug, and ha-ems leaves it. A change to or from unavailable or unknown is never a user change |
 
 When the charge limit cannot be written, ha-ems exposes that as a fact and stops the charger itself at the same SOC, once an SOC is known.
 
-The charge limit stays in the car as last written. It replaces what the user set before plug-in, it stays after unplug, and when ha-ems stops it bounds what the charger's safe current can still deliver ([ADR 0007](0007-safety-net-outside-ha-ems.md)).
-
-## Profiles
-
-Optimized and Deadline first are one planner with two sets of settings.
-
-| Setting | Optimized | Deadline first |
-|---|---|---|
-| Time margin | Default 1 h | Default 2 h |
-| The catch-up rule counts the time up to | The deadline | The deadline minus the time margin |
-| Uses the time margin ([ADR 0004](0004-objective-and-peak-policy.md)) | Before the peak limit is raised | Only after the peak limit is raised |
-| Target margin | Default 5 percentage points of SOC | None |
-| Peak ceiling | The configured maximum | Its own configured maximum ([ADR 0004](0004-objective-and-peak-policy.md)) |
-
-Manual is the third profile. A fourth, Battery first, comes with the home battery.
-
-## Deadline
-
-The deadline is the next departure time, from a departure time per weekday. The "last day home" date names the last day the vehicle stays home: the deadline is then the first departure time on a later day. A weekday without a departure time is skipped. A mapped entity can override the deadline in a later version.
+The charge limit stays in the car as last written. It replaces what the user set before plug-in, it stays after unplug, and when ha-ems hangs or Home Assistant is down it bounds what the charger's safe current can still deliver ([ADR 0007](0007-safety-net-outside-ha-ems.md)).
 
 ## Decision reason
 

@@ -24,7 +24,7 @@ Solar surplus is priced at the export price, because charging from it gives up t
 - A price outlook must be all-in too. Comparing a wholesale outlook with an all-in price of now misleads the planner.
 - A public holiday billed as weekend is estimated wrong.
 - Translating a source into the curve stays in ResourceAccess.
-- ha-ems keeps data of its own: the stored week survives a restart and a reload, and is deleted with the config entry.
+- ha-ems keeps data of its own: the stored prices survive a restart and a reload, and is deleted with the config entry.
 
 ## Considered options
 

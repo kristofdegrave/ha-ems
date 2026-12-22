@@ -170,7 +170,7 @@ One pass of the **real-time loop**: read, decide, write the **setpoint**.
 The state of charge of a vehicle, in percent.
 
 **SOC target**:
-The SOC a managed vehicle must reach by the deadline. A **temporary target** replaces it until unplug.
+The **SOC** a **managed vehicle** must reach by the **deadline**. A **temporary target** replaces it until unplug.
 
 **Temporary target**:
 The **charge limit** the user sets on the car during a **charge session**, which replaces the **SOC target** until unplug.
@@ -210,7 +210,7 @@ The part of the **SOC target** left for expected solar to fill within the **hori
 Limiting how often charging starts and stops, as opposed to how often the current changes.
 
 **Hold time**:
-How long charging stays at the **minimum current** after the **solar surplus** or the **headroom** drops below it, before it stops.
+How long charging stays at the **minimum current** before it stops, once the **solar surplus** is gone, the grid top-up no longer pays or the **headroom** drops below the minimum current.
 
 **Minimum current**:
 The lowest current at which the charger can charge.
