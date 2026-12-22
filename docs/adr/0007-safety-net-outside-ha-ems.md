@@ -4,9 +4,9 @@ ha-ems applies the fuse clamp and the peak limit in every cycle, but it is not t
 
 | Layer | Owner | Behaviour |
 |---|---|---|
-| Fuse clamp | ha-ems | Per phase, in every charge mode: the charger gets at most the fuse rating minus the other current on the busiest phase minus a configured margin |
+| Fuse clamp | ha-ems | Per phase, in every charge mode: the charger gets at most the fuse rating minus the other current on that phase minus a fuse margin, configured separately from the safety margin. The busiest phase decides |
 | Liveness | ha-ems | A fact holds the time of the last control cycle outside simulation, refreshed at a fixed interval well inside the charger's validity time. It is unknown until the first such cycle after a start or reload, and it is not restored |
-| Heartbeat | HA config | Forwards the setpoint to the charger each time the liveness fact gets a new time. A change to or from unknown or unavailable forwards nothing |
+| Heartbeat | HA config | Forwards the setpoint to the charger each time the liveness fact gets a new time, and never on a change of the setpoint entity alone. A change to or from unknown or unavailable forwards nothing |
 | Safe current | Charger | When the setpoint is not renewed within the validity time, the charger falls back to its safe current |
 
 The Alfen documents this fallback: validity time 60 s by default, safe current set in the ACE Service Installer, both read-only over Modbus ("Configuration Guide, Modbus for ACE", v1.0, 05/2025).
@@ -17,7 +17,7 @@ Heartbeat, validity time and safe current are the charger's own terms, not ha-em
 
 ## Stale readings
 
-A mapped entity that is unavailable or unknown is stale at once. Only the meter and the charger also have a maximum age, measured from their last report and configured with the mapping (defaults 90 s and 180 s; as guidance, at least twice the source's reporting interval). It can be switched off for a source that reports only when its value changes. A price or a forecast can hold for hours and is never stale by age. ha-ems falls back to the cautious side and exposes the fallback as a fact.
+A mapped entity that is unavailable or unknown is stale at once. Only the meter and the charger also have a maximum age, measured from their last report (`last_reported`, not the last change) and configured with the mapping (default 90 s for the meter and 180 s for the charger; as guidance, at least twice the source's reporting interval). It can be switched off for a source that reports only when its value changes. A price or a forecast can hold for hours and is never stale by age. ha-ems falls back to the cautious side and exposes the fallback as a fact.
 
 | Mapped entity | Fallback |
 |---|---|
@@ -29,7 +29,7 @@ A mapped entity that is unavailable or unknown is stale at once. Only the meter 
 
 ## Simulation
 
-ha-ems has a "simulation" switch. While on, ha-ems computes everything and exposes what it would do, but writes no setpoint. It is on at first setup. ha-ems saves its state at every change and restores it after a restart. It is on when nothing can be restored. Simulation can run next to an existing controller, and two controllers never write to the same charger. Because liveness gets no new time, turning simulation on stops the heartbeat and the charger falls back to its safe current. While another controller still drives the charger, that controller's heartbeat is not tied to the liveness fact.
+ha-ems has a "simulation" switch. While on, ha-ems computes everything and exposes what it would do, but writes no setpoint. It is on at first setup. ha-ems saves the switch's state at every change and restores it after a restart. The switch is on when nothing can be restored. Simulation can run next to an existing controller, and two controllers never write to the same charger. Because liveness gets no new time, turning simulation on stops the heartbeat and the charger falls back to its safe current. While another controller still drives the charger, that controller's heartbeat is not tied to the liveness fact.
 
 ## Why
 

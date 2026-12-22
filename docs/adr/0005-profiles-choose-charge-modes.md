@@ -1,6 +1,6 @@
 # Planner and real-time loop: profiles choose charge modes
 
-ha-ems decides in two parts. The planner picks one charge mode per quarter-hour, as the active profile directs. The real-time loop runs that mode and guards the limits. The fuse clamp always has the last word, and so does peak protection except in Fixed with respect peak off. The planner re-plans on what was actually charged.
+ha-ems decides in two parts. The planner picks one charge mode per quarter-hour, as the active profile directs; under Manual the user picks it. The real-time loop runs that mode and guards the limits. The fuse clamp always has the last word, and so does peak protection except in Fixed with respect peak off. The planner re-plans on what was actually charged.
 
 ## Charge modes
 
@@ -29,7 +29,7 @@ Rules of Optimized and Deadline first:
 - Below the SOC floor the car charges at once, in CapTar.
 - Below the SOC target, a quarter-hour planned on solar surplus uses Solar and one planned on the grid uses CapTar. From the SOC target to the solar max the mode is SolarOnly.
 - The catch-up rule applies.
-- The solar forecast counts for the forecast factor (starts at 100%).
+- The solar forecast counts for the forecast factor (default 100%).
 - Among quarter-hours of equal price the planner takes the latest ones before the time margin.
 
 | Difference | Optimized | Deadline first |
@@ -51,7 +51,7 @@ Every change of charge mode, and every start of an intervention by peak protecti
 - **One place per concern:** a mode says how to charge, a profile says when. A new strategy is a new profile and touches no mode.
 - **Simple planner:** with one flexible asset, cheapest-first gives the same answer as an optimiser. The planner is one Engine, so an LP or MPC optimiser can replace it when the home battery arrives.
 - **Deadline first as a variant:** Optimized already plans to the deadline. A profile that charges at once would only cost more, so Deadline first differs by its margins and its ceiling.
-- **Catch-up rule:** it caps the loss of a wrong forecast at the difference between two grid prices, which is why the forecast factor can start at 100%.
+- **Catch-up rule:** it caps the loss of a wrong forecast at the difference between two grid prices, which is why the forecast factor can default to 100%.
 
 ## Considered options
 

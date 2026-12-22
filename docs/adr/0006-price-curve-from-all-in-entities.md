@@ -9,7 +9,7 @@ The planner works on two price curves, import and export, with one price per qua
 | Later, otherwise | The price of the same quarter-hour one week earlier, from the prices ha-ems stored itself over the last 7 days |
 | Nothing stored for that quarter-hour | The price of now, and a fact says last week's prices are missing |
 
-The planner re-plans when real prices replace an estimate. The deadline stays the safety net.
+The planner re-plans when real prices replace an estimate. The catch-up rule keeps protecting the deadline meanwhile.
 
 Solar surplus is priced at the export price, because charging from it gives up that income. Grid energy is priced at the import price. One cheapest-first rule then covers both sources, negative prices included.
 

@@ -1,12 +1,12 @@
 # Objective: lowest cost, with the month peak as a price
 
-ha-ems minimises the energy cost of the house. Two limits are hard for the planner. Everything else, the month peak included, is a cost that the deadline may spend.
+ha-ems minimises the energy cost of the house. Two limits are hard for the planner: the fuse clamp and the peak ceiling. Everything else, the month peak included, is a cost that the deadline may spend.
 
 | Limit | Value | Who may exceed it |
 |---|---|---|
 | **Fuse clamp** | Configured per phase | Nobody |
-| **Peak ceiling** | The configured maximum (default 4 kW), or the month peak when that is already higher. Deadline first uses its own configured maximum in the same way; it starts at the same value | Only the Fixed charge mode, when the user turns "respect peak" off |
-| **Peak target** | The month peak, at least the peak floor (default and minimum 2.5 kW) | The deadline, up to the peak ceiling |
+| **Peak ceiling** | The configured maximum (default 4 kW), or the month peak when that is already higher. Deadline first uses its own configured maximum in the same way; its default is the same value | Only the Fixed charge mode, when the user turns "respect peak" off |
+| **Peak target** | The month peak, at least the peak floor (default and minimum 2.5 kW) | The deadline, up to the peak ceiling. Fixed, when the user turns "respect peak" off |
 
 The safety margin (default 250 W) is kept free under the peak limit.
 

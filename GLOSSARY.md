@@ -34,7 +34,7 @@ The **all-in price** paid for a kWh sent to the grid. It is also what charging f
 The **import price** or **export price** per quarter-hour over the **horizon**.
 
 **Price outlook**:
-The future **all-in prices** a mapped entity provides, as far as they are known.
+The future **all-in prices** a **mapped entity** provides, as far as they are known.
 
 **Blended price**:
 The price per kWh of charging on **solar surplus** topped up from the grid, weighted by the **grid share**.
@@ -134,7 +134,7 @@ _Avoid_: mode (that is the charge mode)
 The **profile** in which the user chooses the **charge mode**.
 
 **Deadline first**:
-The **profile** that plans like **Optimized** but puts the **deadline** before cost: a larger **time margin**, no **target margin** and its own **peak ceiling**.
+The **profile** that plans like **Optimized** but puts the **deadline** before cost: its own **time margin**, no **target margin** and its own **peak ceiling**.
 
 **Optimized**:
 The **profile** that reaches the **SOC target** by the **deadline** at the lowest cost.
@@ -161,7 +161,7 @@ The state of charge of a vehicle, in percent.
 The SOC a managed vehicle must reach by the deadline. A temporary target replaces it until unplug.
 
 **SOC floor**:
-The SOC below which a **managed vehicle** charges at once under **Optimized** and **Deadline first**.
+The **SOC** below which a **managed vehicle** charges at once under **Optimized** and **Deadline first**.
 
 **Target margin**:
 How far below its **SOC target** a **managed vehicle** may end under **Optimized** before the **peak limit** is raised above the **peak target** for it.
