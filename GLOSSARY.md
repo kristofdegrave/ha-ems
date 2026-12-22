@@ -8,6 +8,9 @@ The shared language of ha-ems. One entry per term; edit via the `domain-modeling
 The power the **flexible assets** could use without importing: what they draw now plus what the house sends to the grid, less what it takes from the grid. One value for the whole house.
 _Avoid_: excess
 
+**Averaging time**:
+The time over which the **solar surplus** is averaged before a **charge mode** uses it. **Peak protection** and the **fuse clamp** use the readings of the moment.
+
 **Solar forecast**:
 The expected solar production for the coming hours and days.
 
