@@ -28,7 +28,7 @@
 
 - A new charge mode takes effect in the next control cycle, at most one interval later.
 - A change that is not a planner trigger waits for the quarter-hour boundary. A new wait time needs a trigger for its end.
-- [ADR 0001](0001-idesign-method.md) allows a Manager to call another only through a queue. This design needs no such call.
+- [ADR 0001](0001-idesign-method.md) allows a Manager to call another only through a queue. This design needs no such call: what one layer tells the other is published and read, never called.
 
 ## Considered options
 

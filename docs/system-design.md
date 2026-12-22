@@ -19,7 +19,7 @@ The IDesign decomposition of ha-ems ([ADR 0001](adr/0001-idesign-method.md)). Te
 | Client | Facts and inputs | The entities ha-ems exposes and owns. A fact or an input shows what a Manager published. A changed input goes to the PlanManager | A fact or an input is added | All |
 | Client | Config flow | Mapping entities and configuring settings | A setting or a mapping is added | All |
 | Client | Control clock | The interval of the control cycle | The pace of the real-time loop changes | Steer, Guard |
-| Client | Planner triggers | The quarter-hour boundary and the planner triggers, heard on Home Assistant's clock and event bus | A trigger is added | Plan |
+| Client | Planner triggers | The quarter-hour boundary and the planner triggers, heard on Home Assistant's clock and event bus and from the Publisher | A trigger is added | Plan |
 | Manager | PlanManager | The sequence of a planner run | The steps of planning change | Plan |
 | Manager | ControlManager | The sequence of a control cycle | The steps of a control cycle change | Steer, Guard |
 | Engine | PlanningEngine | How the quarter-hours for the grid and the peak limit are chosen | The planner becomes an optimiser | Plan |
@@ -34,11 +34,11 @@ The IDesign decomposition of ha-ems ([ADR 0001](adr/0001-idesign-method.md)). Te
 | ResourceAccess | PriceAccess | The price curves, from the price entities and the stored week ([ADR 0006](adr/0006-price-curve-from-all-in-entities.md)) | Another price source is mapped | Plan, Steer |
 | ResourceAccess | ForecastAccess | The solar forecast | Another forecast source is mapped | Plan |
 | ResourceAccess | SettingsAccess | What the user set: the configuration and the values of the inputs | Where settings are kept changes | All |
-| ResourceAccess | StateAccess | What ha-ems keeps: the planner result and the cycle state in memory, the charge session saved whenever it changes | What must survive a restart changes | All |
+| ResourceAccess | StateAccess | What ha-ems keeps: the planner result, the cycle state and the cycle result in memory, the charge session saved whenever it changes | What must survive a restart changes | All |
 | Resource | Mapped entities | Meter, charger, vehicle, price and forecast entities | | |
 | Resource | Config entry | The configuration | | |
 | Resource | Home Assistant store | The data ha-ems saves. It is removed with the config entry | | |
-| Utility | Publisher | Publish and subscribe: a Manager publishes, a fact or an input subscribes, so no call goes up | | |
+| Utility | Publisher | Publish and subscribe: a Manager publishes; a fact, an input or the Planner triggers client subscribes, so no call goes up | | |
 | Utility | Logging | | | |
 
 - Engines keep no state. A Manager reads it, passes it in and hands back what comes out.
@@ -71,6 +71,7 @@ The IDesign decomposition of ha-ems ([ADR 0001](adr/0001-idesign-method.md)). Te
 | Kept between cycles | Content | Written by |
 |---|---|---|
 | Planner result | The charge mode of now, the peak limit, the quarter-hours chosen for the grid, the end of the horizon | PlanManager, at every planner run |
+| Cycle result | The setpoint, the values the facts show, whether charging on surplus can start | ControlManager, step 12 |
 | Cycle state | The charge mode and the simulation setting of the previous cycle, since when the hold time runs, since when ha-ems stopped charging, the readings the average needs | ControlManager, step 12 |
 
 ### Situations
@@ -83,7 +84,7 @@ The IDesign decomposition of ha-ems ([ADR 0001](adr/0001-idesign-method.md)). Te
 | Profile to Manual with Fixed 16 A, "respect peak" off | The PlanManager saves the changed input and runs the planner. The planner result gets Fixed; the next cycle reads it in step 3. Step 9 applies the fuse clamp and the stale fallback only |
 | A kettle in CapTar: the quarter-hour budget no longer covers the minimum current | Step 9 says "must stop". Step 10 gives zero at once and the cooldown starts |
 | A microwave in CapTar: the headroom drops to 3 A, the quarter-hour budget still covers the minimum current | Step 9 gives 3 A without "must stop". Step 10 holds the minimum current for the hold time |
-| The car stops by itself, such as a guest vehicle that is full | Nothing special happens. Step 11 keeps writing the setpoint the charge mode gives, and the car decides whether it draws. The charger draw of step 6 is zero, so it takes nothing from the headroom. ha-ems did not stop, so no hold time and no cooldown start |
+| The car stops by itself, such as a guest vehicle that is full | Nothing special happens. Step 11 keeps writing the setpoint the charge mode gives, and the car decides whether it draws. The charger draw of step 6 is zero, so it takes nothing from the headroom. ha-ems did not stop, so no cooldown starts |
 | Restart in a charge session | ha-ems waits until Home Assistant has started. The planner runs once, then the control clock starts. The cycle state is empty, liveness is unknown until the first cycle outside simulation, and the charge session comes from StateAccess |
 | Another car replaces this one | Other entities are mapped in the config flow. No component changes |
 | The home battery arrives | Expected: a BatteryAccess is added, the BalanceEngine divides solar surplus and headroom over two flexible assets, the ProfileEngine gains Battery first and the ControlManager writes a second setpoint. The PlanningEngine may become an optimiser ([ADR 0005](adr/0005-profiles-choose-charge-modes.md)) |
