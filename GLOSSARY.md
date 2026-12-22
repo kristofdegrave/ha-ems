@@ -104,7 +104,7 @@ A vehicle at the charger that is not a managed vehicle. It has no SOC target, so
 The configured **charge mode** in which a vehicle with no **SOC** reported in its **charge session**, a **guest vehicle** included, charges under **Optimized** and **Deadline first**.
 
 **SOC wait time**:
-How long a **managed vehicle** waits without charging after plug-in for its **SOC** to be reported, before it falls to the **guest mode**.
+How long a **managed vehicle** waits without charging after plug-in for its **SOC** to be reported, under **Optimized** and **Deadline first**, before it falls to the **guest mode**.
 
 **Vehicle at charger**:
 The vehicle currently plugged into the charger: a managed vehicle or a guest vehicle.
@@ -118,7 +118,7 @@ One EV charging run, from plug-in to unplug.
 One bounded way of charging: **Solar**, **SolarOnly**, **Fixed**, **CapTar** or **Off**. It behaves the same under every **profile**.
 
 **Solar**:
-The **charge mode** that follows the **solar surplus** and tops up from the grid when the **blended price** makes that cheaper than waiting.
+The **charge mode** that follows the **solar surplus** and tops up from the grid to the **minimum current** when the **blended price** makes that cheaper than waiting.
 
 **SolarOnly**:
 The **charge mode** that follows the **solar surplus** with no grid top-up outside the **hold time**.
@@ -179,7 +179,11 @@ How far below its **SOC target**, in percentage points of **SOC**, a **managed v
 The SOC above the SOC target up to which a vehicle charges from solar surplus only.
 
 **Deadline**:
-The next future departure of the **vehicle at charger**, or the first one after its "home until" date.
+The next future departure of the **vehicle at charger**, or the first one after its **last day home**.
+
+**Last day home**:
+The date up to and including which a **managed vehicle** stays home, so that no departure before the next day counts as its **deadline**.
+_Avoid_: home until
 _Avoid_: departure time (that is the input the deadline comes from)
 
 **Required power**:
@@ -246,7 +250,7 @@ The reason for a change of **charge mode** or an intervention of **peak protecti
 Said of a **mapped entity** whose reading is unavailable, unknown or older than its **maximum age**.
 
 **Maximum age**:
-How long the meter or the charger may go without reporting before its reading is **stale**.
+How long the meter or the charger may go without reporting before its reading is **stale**. The meter always has one.
 
 **Liveness**:
 The **fact** that holds when the **real-time loop** last completed a cycle outside **simulation**.

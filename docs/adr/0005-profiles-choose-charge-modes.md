@@ -8,7 +8,7 @@ A charge mode behaves the same under every profile.
 
 | Charge mode | Rule |
 |---|---|
-| **Solar** | Follows the solar surplus and tops up from the grid while the blended price is below the lowest import price of any quarter-hour still to come, up to the deadline or, without one, 24 h ahead |
+| **Solar** | Follows the solar surplus. When the surplus is below the minimum current, it tops up from the grid to the minimum current, never further, while the blended price is below the lowest import price of any quarter-hour still to come, up to the deadline or, without one, 24 h ahead. Without surplus it does not charge |
 | **SolarOnly** | Follows the solar surplus with no grid top-up. The hold time still applies |
 | **Fixed** | Charges at the current the user sets. "Respect peak" on: limited to the headroom. Off: only the fuse clamp applies |
 | **CapTar** | Charges as fast as the headroom allows |
@@ -34,11 +34,26 @@ The planner plans only the grid quarter-hours; the table gives the charge mode o
 
 | Other case | Behaviour |
 |---|---|
-| Manual | The charge mode the user picked holds and nothing is planned. For a managed vehicle ha-ems still writes the car's charge limit to the SOC target, and stops the charger itself at the SOC target when that limit cannot be written (issue #5, V1 and V5). The peak limit stays at the peak target |
+| Manual | The charge mode the user picked holds, at once and without the SOC wait time. Nothing is planned, and the peak limit stays at the peak target |
 | Guest vehicle | Under Optimized and Deadline first it charges in the configured guest mode (default CapTar), under Manual in the charge mode the user picked. ha-ems knows no SOC and no charge limit, so the car decides when charging stops. The peak limit is never raised for it |
 | Managed vehicle with no SOC entity | As a guest vehicle, at once and without the SOC wait time |
-| No SOC reported yet since plug-in | Off for the SOC wait time (default 15 min), then the guest mode until an SOC is reported. A value from before plug-in does not count. ha-ems keeps across a restart that an SOC was reported |
+| Managed vehicle, no SOC reported yet since plug-in | Under Optimized and Deadline first: Off for the SOC wait time (default 15 min), then the guest mode until an SOC is reported, and the peak limit is never raised meanwhile |
+| Managed vehicle with no departure time on any weekday | There is no deadline. The planner takes the cheapest grid quarter-hours of the next 24 h up to the SOC target, and the peak limit is never raised |
 | The SOC goes unavailable after it was reported | The SOC is estimated ([ADR 0007](0007-safety-net-outside-ha-ems.md)) and the vehicle stays planned |
+
+An SOC counts as reported when the SOC entity reports a number after the plug-in moment, the same number included. Unavailable or unknown never counts, and ha-ems cannot tell a fresh reading from a cached one. For a source that does not report an unchanged value, the wait can be switched off per vehicle: the value shown at plug-in then counts. ha-ems keeps the plug-in moment, the last SOC and the energy delivered since across a restart. When Home Assistant starts with a car connected and nothing kept, the start is the plug-in moment.
+
+## Charge limit
+
+For a managed vehicle ha-ems writes the car's charge limit, under every profile, so that the car itself stops.
+
+| Situation | Charge limit |
+|---|---|
+| Below the SOC target | The SOC target |
+| At the SOC target with solar surplus, or SolarOnly picked under Manual | The solar max |
+| No surplus for a configured time, or sunset | Back to the SOC target |
+
+The charge limit cannot be written when no entity is mapped for it, the write fails, or the read-back does not show it. ha-ems then stops the charger itself at the same SOC, once an SOC is known.
 
 ## Profiles
 
@@ -56,7 +71,7 @@ Manual is the third profile. A fourth, Battery first, comes with the home batter
 
 ## Deadline
 
-The deadline is the next departure time, from a departure time per weekday. With a "home until" date it is the first departure time after that day. A weekday without a departure time is skipped. Dates and departure times are in Home Assistant's time zone. A mapped entity can override the deadline in a later version.
+The deadline is the next departure time, from a departure time per weekday. The "last day home" date names the last day the vehicle stays home: the deadline is then the first departure time on a later day. A date in the past means none. A weekday without a departure time is skipped. Dates and departure times are in Home Assistant's time zone. A mapped entity can override the deadline in a later version.
 
 ## Decision reason
 
