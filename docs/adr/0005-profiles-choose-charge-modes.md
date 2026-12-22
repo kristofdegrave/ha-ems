@@ -8,7 +8,7 @@ A charge mode behaves the same under every profile.
 
 | Charge mode | Rule |
 |---|---|
-| **Solar** | Follows the solar surplus. When the surplus is below the minimum current, it tops up from the grid to the minimum current, never further, while the blended price is below the lowest import price of any quarter-hour still to come, up to the deadline or, without one, 24 h ahead. Without surplus it does not charge |
+| **Solar** | Follows the solar surplus. When the surplus is below the minimum current, it tops up from the grid to the minimum current, never further, while the blended price is below the lowest import price of any quarter-hour still to come, up to the deadline or, without one, 24 h ahead. It never starts without surplus. When the surplus is gone or the top-up no longer pays, the hold time applies and then it stops |
 | **SolarOnly** | Follows the solar surplus with no grid top-up. The hold time still applies |
 | **Fixed** | Charges at the current the user sets. "Respect peak" on: limited to the headroom. Off: only the fuse clamp applies |
 | **CapTar** | Charges as fast as the headroom allows |
@@ -36,7 +36,7 @@ The planner plans only the grid quarter-hours; the table gives the charge mode o
 |---|---|
 | Manual | The charge mode the user picked holds, at once and without the SOC wait time. Nothing is planned, and the peak limit stays at the peak target |
 | Guest vehicle | Under Optimized and Deadline first it charges in the configured guest mode (default CapTar), under Manual in the charge mode the user picked. ha-ems knows no SOC and no charge limit, so the car decides when charging stops. The peak limit is never raised for it |
-| Managed vehicle with no SOC entity | As a guest vehicle, at once and without the SOC wait time |
+| Managed vehicle with no SOC entity | The guest mode at once, without the SOC wait time. The peak limit is never raised for it |
 | Managed vehicle, no SOC reported yet since plug-in | Under Optimized and Deadline first: Off for the SOC wait time (default 15 min), then the guest mode until an SOC is reported, and the peak limit is never raised meanwhile |
 | Managed vehicle with no departure time on any weekday | There is no deadline. The planner takes the cheapest grid quarter-hours of the next 24 h up to the SOC target, and the peak limit is never raised |
 | The SOC goes unavailable after it was reported | The SOC is estimated ([ADR 0007](0007-safety-net-outside-ha-ems.md)) and the vehicle stays planned |
@@ -53,8 +53,12 @@ For a managed vehicle ha-ems writes the car's charge limit, under every profile,
 | At the SOC target with solar surplus under Optimized or Deadline first, or SolarOnly picked under Manual | The solar max |
 | Any other charge mode under Manual | The SOC target |
 | No surplus for a configured time, or sunset | Back to the SOC target |
+| SOC unknown | The SOC target, never the solar max |
+| The charge limit changes without a write by ha-ems | The user set it: it becomes the temporary target until unplug, and ha-ems leaves it |
 
-The charge limit cannot be written when no entity is mapped for it, the write fails, or the read-back does not show it. ha-ems then stops the charger itself at the same SOC, once an SOC is known.
+ha-ems writes the charge limit only when it changes, and waits a configured time for the read-back. The charge limit cannot be written when no entity is mapped for it, the write fails, or the read-back does not show it in that time. ha-ems then exposes that as a fact and stops the charger itself at the same SOC, once an SOC is known.
+
+The charge limit stays in the car as last written. It replaces what the user set before plug-in, it stays after unplug, and when ha-ems stops it bounds what the charger's safe current can still deliver ([ADR 0007](0007-safety-net-outside-ha-ems.md)).
 
 ## Profiles
 
@@ -64,7 +68,7 @@ Optimized and Deadline first are one planner with two sets of settings.
 |---|---|---|
 | Time margin | Default 1 h | Default 2 h |
 | The catch-up rule counts the time up to | The deadline | The deadline minus the time margin |
-| Uses the time margin before the peak limit is raised ([ADR 0004](0004-objective-and-peak-policy.md)) | Yes | No |
+| Uses the time margin ([ADR 0004](0004-objective-and-peak-policy.md)) | Before the peak limit is raised | Only after the peak limit is raised |
 | Target margin | Default 5 percentage points of SOC | None |
 | Peak ceiling | The configured maximum | Its own configured maximum ([ADR 0004](0004-objective-and-peak-policy.md)) |
 

@@ -170,7 +170,10 @@ One pass of the **real-time loop**: read, decide, write the **setpoint**.
 The state of charge of a vehicle, in percent.
 
 **SOC target**:
-The SOC a managed vehicle must reach by the deadline. A temporary target replaces it until unplug.
+The SOC a managed vehicle must reach by the deadline. A **temporary target** replaces it until unplug.
+
+**Temporary target**:
+The **charge limit** the user sets on the car during a **charge session**, which replaces the **SOC target** until unplug.
 
 **SOC floor**:
 The **SOC** below which a **managed vehicle** charges at once under **Optimized** and **Deadline first**.
@@ -244,7 +247,7 @@ The **SOC** ha-ems expects the **vehicle at charger** to have at the **deadline*
 The time at which ha-ems expects the **vehicle at charger** to reach its **SOC target**, exposed as a **fact**.
 
 **Deadline unreachable**:
-The **fact** that is on when the **expected SOC** stays below what the active **profile** aims for, even at its **peak ceiling**.
+The **fact** that is on when the **expected SOC** stays below what the active **profile** aims for, even at its **peak ceiling** and with its **time margin** used.
 
 **Decision reason**:
 The reason for a change of **charge mode**, a raise of the **peak limit** above the **peak target**, or an intervention of **peak protection** or the **fuse clamp**, with the values it rests on, exposed as a **fact**.

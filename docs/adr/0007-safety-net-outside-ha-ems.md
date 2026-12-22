@@ -11,6 +11,8 @@ ha-ems applies the fuse clamp and peak protection in every control cycle, but it
 
 The Alfen documents this fallback: validity time 60 s by default, safe current set in the ACE Service Installer, both read-only over Modbus ("Configuration Guide, Modbus for ACE", v1.0, 05/2025).
 
+The safe current is the user's choice, and ha-ems prescribes no value. Above zero, the car keeps charging at the safe current whenever ha-ems hangs, Home Assistant is down or simulation is on: with no peak protection, at any price, up to the car's charge limit. At zero, the car does not charge until ha-ems is back.
+
 Because an automation forwards the setpoint, the read-back is mapped to the value the charger reports, not to the entity ha-ems writes.
 
 Heartbeat, validity time and safe current are the charger's own terms, not ha-ems vocabulary.
