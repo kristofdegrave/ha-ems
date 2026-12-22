@@ -210,7 +210,7 @@ The part of the **SOC target** left for expected solar to fill within the **hori
 Limiting how often charging starts and stops, as opposed to how often the current changes.
 
 **Hold time**:
-How long charging stays at the **minimum current** before it stops, once the **solar surplus** is gone, the grid top-up no longer pays or the **headroom** drops below the minimum current.
+How long charging stays at the **minimum current** before it stops, once the **solar surplus** it was charging on is gone, the grid top-up no longer pays or the **headroom** drops below the minimum current.
 
 **Minimum current**:
 The lowest current at which the charger can charge.
