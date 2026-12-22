@@ -101,8 +101,11 @@ Guard is steps 9 and 10 of the control cycle above. It adds no call, so the diag
 | Headroom | ProtectionEngine | A power: the peak limit minus the safety margin and the household baseline. Converted to a current for the comparison with the wanted current |
 | Quarter-hour budget | ProtectionEngine | An energy: the peak limit times 15 min, minus what the quarter-hour average says was imported so far |
 | Fuse clamp | ProtectionEngine | A current: the fuse rating minus the other current on the phase and the fuse margin |
+| "The budget covers the minimum current" | ProtectionEngine | The quarter-hour budget is at least what the house imports with the charger at the minimum current, times the time left in the quarter-hour. The safety margin is not counted |
 
 The limit of step 9 is the lowest of the wanted current, the headroom and the fuse clamp, rounded down to a whole ampere. "Below the minimum current" is judged on that rounded value.
+
+The start condition and "must stop" by peak protection are one test: whether the budget covers the minimum current. When it does not, a car that charges must stop and a stopped one does not start. Fixed with "respect peak" off is outside it.
 
 ### Step 10: AntiCyclingEngine
 
@@ -146,6 +149,7 @@ Detail below the level of an ADR.
 | The default maximum age of the meter stays 90 s ([ADR 0007](adr/0007-safety-net-outside-ha-ems.md)). For a meter entity that is written every second, the user documentation advises one control cycle (10 s) | Within the maximum age the last setpoint holds with no fuse clamp, so a short value shortens the blind time. A false stale costs little: the minimum current until the first fresh reading, and no stop. 90 s stays the default because some sources write only every 30 s |
 | The ProtectionEngine computes the headroom and the quarter-hour budget from the household baseline the BalanceEngine gives. The facts show them as power and energy | Everything of the grid operator's peak rule stays in one Engine, and the BalanceEngine does not know the peak limit. Dividing the headroom over two flexible assets is decided when the home battery arrives |
 | Power becomes current through two settings of the charger: the voltage (default 230 V) and the number of phases (1 or 3, no default). Step 6 and step 9 use them; the fuse clamp needs neither | An error of a few percent on the voltage lands in the safety margin, and the next cycle sees it in the meter. A measured voltage can be mapped later, from the meter: the peak is measured there, and the lower voltage at the charger would give too high a current |
+| The budget test leaves the safety margin out | At a "must stop" the power of the minimum current falls away, so the house can still rise by that much for the rest of the quarter-hour |
 | The interval of the control cycle is a setting | It is a control interval tied to the charger's validity time, not the polling of a device |
 | Liveness is recorded | At 10 s it writes 8,640 recorder rows a day. An integration cannot keep its own state out of the recorder, so the user documentation gives the exclusion. Values that change every cycle are not recorded as attributes |
 

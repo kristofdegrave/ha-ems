@@ -243,7 +243,7 @@ The lowest current at which the charger can charge.
 The minimum time after ha-ems stops charging before it may start again.
 
 **Start condition**:
-The check that the quarter-hour budget covers the minimum current until the quarter ends, required before charging starts.
+The check that the **quarter-hour budget** covers the **minimum current** until the quarter-hour ends, required before charging starts in a **charge mode** that **peak protection** guards. Peak protection stops on the same check.
 
 ## System boundary
 

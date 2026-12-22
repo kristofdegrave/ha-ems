@@ -33,7 +33,7 @@ The fuse clamp reads the meter, so it guards only while the meter reports. With 
 
 ## Simulation
 
-ha-ems has a "simulation" switch. While on, ha-ems computes everything and exposes what it would do, but writes no setpoint. It is on at first setup. ha-ems saves the switch's state at every change and restores it after a restart. The switch is on when nothing can be restored. Simulation can run next to an existing controller, and two controllers never write to the same charger. Because liveness gets no new value, turning simulation on stops the heartbeat and the charger falls back to its safe current. Turning simulation off resumes normal control in the next control cycle: the pause during simulation is not a stop by ha-ems, so cooldown and the start condition do not apply. Another controller that still drives the charger keeps its own heartbeat, so the charger does not fall back.
+ha-ems has a "simulation" switch. While on, ha-ems computes everything and exposes what it would do, but writes no setpoint. It is on at first setup. ha-ems saves the switch's state at every change and restores it after a restart. The switch is on when nothing can be restored. Simulation can run next to an existing controller, and two controllers never write to the same charger. Because liveness gets no new value, turning simulation on stops the heartbeat and the charger falls back to its safe current. Turning simulation off resumes normal control in the next control cycle: the pause during simulation is not a stop by ha-ems, so the cooldown does not apply. Another controller that still drives the charger keeps its own heartbeat, so the charger does not fall back.
 
 ## Why
 
