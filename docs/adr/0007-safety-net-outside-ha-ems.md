@@ -5,27 +5,27 @@ ha-ems applies the fuse clamp and the peak limits in every cycle, but it is not 
 | Layer | Owner | Behaviour |
 |---|---|---|
 | Fuse clamp | ha-ems | Per phase, in every charge mode: the charger gets at most the fuse rating minus the other load on the busiest phase minus a margin |
-| Liveness | ha-ems | A fact holds the time of the last completed control cycle |
+| Liveness | ha-ems | A fact holds the time of the last completed control cycle, refreshed at a fixed interval well inside the charger's validity time |
 | Heartbeat | HA config | Forwards the setpoint to the charger only while the liveness fact is fresh |
 | Safe current | Charger | When the setpoint is not renewed within the validity time, the charger falls back to its safe current |
 
 The Alfen documents this fallback: validity time 60 s by default, safe current set in the ACE Service Installer, both read-only over Modbus ("Configuration Guide, Modbus for ACE", v1.0, 05/2025).
 
-## Stale inputs
+## Stale readings
 
-Every input has a maximum age. Past it, ha-ems falls back to the cautious side and exposes the fallback as a fact.
+A mapped entity that is unavailable or unknown is stale at once. One that reports periodically, the meter and the charger, is also stale past a maximum age, measured from its last report. An unchanged value is not stale by itself: a price can hold for hours. ha-ems falls back to the cautious side and exposes the fallback as a fact.
 
-| Input | Fallback |
+| Mapped entity | Fallback |
 |---|---|
-| Meter | Minimum current after 30 s, stop after 5 min |
+| Meter | Minimum current after 30 s, stop after 5 min (defaults) |
 | Charger | Keep writing the setpoint, expose "charger not responding" |
-| Vehicle SOC | Estimate from the energy the charger delivered |
+| Vehicle SOC | Estimate from the energy the charger delivered. A vehicle with no SOC entity behaves as a guest vehicle |
 | Price | Last week's pattern ([ADR 0006](0006-price-curve-from-all-in-entities.md)) |
 | Solar forecast | Zero sun |
 
-## Control switch
+## Shadow run
 
-ha-ems has a "control active" switch that starts off. While off, ha-ems computes everything and exposes what it would do, but writes no setpoint. It allows a shadow run next to an existing controller, and two controllers never write to the same charger.
+ha-ems has a "control active" switch that starts off. While off, ha-ems computes everything and exposes what it would do, but writes no setpoint. This shadow run can sit next to an existing controller, and two controllers never write to the same charger.
 
 ## Why
 

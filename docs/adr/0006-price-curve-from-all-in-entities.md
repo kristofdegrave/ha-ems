@@ -5,7 +5,7 @@ The planner works on two price curves, import and export, with one price per qua
 | Part of the curve | Source |
 |---|---|
 | Now | The mapped import and export price entities, including taxes and grid fees |
-| Later, when an outlook is mapped (dynamic contract, not in the first version) | The outlook, as far as it reaches |
+| Later, when a price outlook is mapped (dynamic contract, not in the first version) | The price outlook, as far as it reaches |
 | Later, otherwise | The price of the same quarter-hour one week earlier, from the entity's history |
 | No history yet | The price of now |
 
@@ -13,18 +13,18 @@ Solar surplus is priced at the export price, because charging from it gives up t
 
 ## Why
 
-- **Volatility:** contract type, supplier formula and taxes change. They stay in HA config, in line with [ADR 0002](0002-system-boundary.md).
+- **Volatility:** the tariff, the supplier formula and taxes change. They stay in HA config, in line with [ADR 0002](0002-system-boundary.md).
 - **One source of truth:** the tariff lives in the price entity only. A fixed tariff and a day, night and weekend tariff both repeat weekly, so the history reproduces them without configuration.
-- **Robust ranking:** when a variable tariff changes level, last week's amounts are off by cents but the order of the slots holds.
+- **Robust ranking:** when a variable tariff changes level, last week's amounts are off by cents but the order of the quarter-hours holds.
 
 ## Consequences
 
-- An outlook must be all-in too. Comparing a wholesale outlook with an all-in price of now misleads the planner.
+- A price outlook must be all-in too. Comparing a wholesale outlook with an all-in price of now misleads the planner.
 - A public holiday billed as weekend is estimated wrong.
 - Translating a source into the curve stays in ResourceAccess.
 
 ## Considered options
 
-- **Contract, windows and an all-in formula in ha-ems** (#5, E3 and E4). Dropped: the tariff would live in two places and every supplier formula would be ha-ems code.
+- **Contract, windows and an all-in formula in ha-ems** (the earlier decision in issue #5). Dropped: the tariff would live in two places and every supplier formula would be ha-ems code.
 - **Time windows configured in ha-ems as the fallback.** Rejected for the same duplication.
 - **Solar as free.** Rejected: it is wrong whenever the export price is negative or exceeds a later import price.

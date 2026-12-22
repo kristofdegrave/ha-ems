@@ -8,19 +8,21 @@ ha-ems minimises the energy cost of the house. Two limits are hard. Everything e
 | **Peak ceiling** | The configured maximum (default 4 kW), or the month peak when that is already higher | Only the Fixed charge mode, when the user turns "respect peak" off |
 | **Peak target** | The month peak, at least the peak floor (default and minimum 2.5 kW) | The deadline, up to the peak ceiling |
 
-## Raising the peak target
+The safety margin (default 250 W) is kept free under the peak limit.
+
+## Exceeding the peak target
 
 When the SOC target cannot be reached under the peak target, the planner acts in this order:
 
-1. Use all remaining time under the peak target, including the expensive slots.
-2. Raise the limit as little as needed, never above the peak ceiling, and only to reach the SOC target minus the **target margin** (default 5%).
+1. Use all remaining time under the peak target, including the expensive quarter-hours.
+2. Raise the peak limit above the peak target as little as needed, never above the peak ceiling, and only to reach the SOC target minus the **target margin** (default 5%).
 3. If that is still not enough, expose the shortfall as a fact.
 
-A cheap price never raises the peak target.
+A cheap price never lifts the peak limit above the peak target.
 
 ## Why
 
-- **Cost:** one extra kW in one month costs about 4.81 EUR (VREG average for 2027, spread over 12 bills). An expensive slot costs cents per kWh, so time is spent before peak.
+- **Cost:** one extra kW in one month costs about 4.81 EUR (VREG average for 2027, spread over 12 bills). An expensive quarter-hour costs cents per kWh, so time is spent before peak.
 - **Cheap hours don't pay:** moving 0.5 kWh into a negative-price hour saves about 0.18 EUR and costs 2.40 EUR of peak. Break-even needs a forecast of the rest of the month.
 - **Peak floor:** a house that reaches 3.5 kW every month by cooking gains nothing from charging under 2.5 kW in the first days.
 - **Charging reimbursement:** it lowers every source by the same amount, so it changes no decision. It only feeds the cost facts.
