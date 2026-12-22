@@ -8,6 +8,9 @@ The shared language of ha-ems. One entry per term; edit via the `domain-modeling
 The power the **flexible assets** could use without importing: what they draw now plus what the house sends to the grid, less what it takes from the grid. One value for the whole house.
 _Avoid_: excess
 
+**Averaging time**:
+The time over which the **solar surplus** is averaged before a **charge mode** uses it. **Peak protection** and the **fuse clamp** use the readings of the moment.
+
 **Solar forecast**:
 The expected solar production for the coming hours and days.
 
@@ -74,6 +77,9 @@ The energy the house may still import in the current quarter-hour of the grid op
 
 **Peak protection**:
 Keeping every quarter-hour within the **peak limit** by steering the **flexible assets**. **Fixed** with **respect peak** off is exempt.
+
+**Charger draw**:
+The power the charger takes now, as ha-ems counts it: never more than the **setpoint** allows.
 
 **Household baseline**:
 The power drawn by everything in the house that is not a **flexible asset**.
@@ -159,7 +165,22 @@ The **profile**, to come with the **home battery**, that gives it the **solar su
 The rule that waiting for sun is allowed only while the grid can still deliver the missing energy under the **peak target**: before the **deadline** in **Optimized**, before the **deadline** minus the **time margin** in **Deadline first**.
 
 **Planner**:
-The slow layer of ha-ems, which sets the **charge mode** per quarter-hour over the **horizon** as the active **profile** directs, by planning the quarter-hours that charge from the grid.
+The slow layer of ha-ems, which sets the **charge mode** as the active **profile** directs, by planning the quarter-hours of the **horizon** that charge from the grid.
+
+**Planner run**:
+One pass of the **planner**, on a quarter-hour boundary or a **planner trigger**.
+
+**Planner trigger**:
+A change the **planner result** depends on, such as plug-in, a reported **SOC** or a changed **input**, which starts a **planner run** without waiting for the quarter-hour boundary.
+
+**Planner result**:
+What a **planner run** hands to the **real-time loop**: the **charge mode** of now, the **peak limit**, the quarter-hours chosen for the grid and the end of the **horizon**.
+
+**Cycle result**:
+What a **control cycle** hands on when it ends: the **setpoint**, the values the **facts** show, and whether charging on **solar surplus** can start.
+
+**Cycle state**:
+What the **real-time loop** remembers from one **control cycle** to the next, such as since when the **hold time** runs. It is never saved.
 
 **Real-time loop**:
 The fast layer of ha-ems, which runs the chosen **charge mode** and applies **peak protection** and the **fuse clamp** in every **control cycle**.
@@ -243,6 +264,9 @@ _Avoid_: command
 **Read-back**:
 The applied value a device reports after a setpoint, confirming it landed.
 
+**Landing time**:
+How long a **setpoint** may take to show in the **read-back** before it counts as not landed.
+
 **Expected SOC**:
 The **SOC** ha-ems expects the **vehicle at charger** to have at the **deadline**, exposed as a **fact**.
 
@@ -280,7 +304,7 @@ An area of likely change that the design encapsulates in one component.
 One of the few essential behaviours of the system. Every other use case is a variation of one.
 
 **Client**:
-The entry point through which HA and people reach ha-ems: its facts, inputs and services.
+An entry point through which HA, people and time reach ha-ems: its facts, inputs and services, its configuration, and the clocks and triggers that start a use case.
 
 **Manager**:
 A component that encapsulates the volatility of a sequence: it orchestrates a use case.
