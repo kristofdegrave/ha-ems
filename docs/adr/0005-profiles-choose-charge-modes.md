@@ -41,7 +41,7 @@ The planner plans only the grid quarter-hours; the table gives the charge mode o
 | Managed vehicle with no departure time on any weekday | There is no deadline. The planner takes the cheapest grid quarter-hours of the next 24 h up to the SOC target, and the peak limit is never raised |
 | The SOC goes unavailable after it was reported | The SOC is estimated ([ADR 0007](0007-safety-net-outside-ha-ems.md)) and the vehicle stays planned |
 
-An SOC counts as reported when the SOC entity reports a number after the plug-in moment, the same number included. Unavailable or unknown never counts, and ha-ems cannot tell a fresh reading from a cached one. For a source that does not report an unchanged value, the wait can be switched off per vehicle: the value shown at plug-in then counts. ha-ems keeps the plug-in moment, the last SOC and the energy delivered since across a restart. When Home Assistant starts with a car connected and nothing kept, the start is the plug-in moment.
+Any number the SOC entity reports after plug-in counts, the same number included. The wait can be switched off per vehicle, for a source that does not report an unchanged value: the value shown at plug-in then counts. What ha-ems knows of the charge session survives a restart.
 
 ## Charge limit
 
@@ -56,7 +56,7 @@ For a managed vehicle ha-ems writes the car's charge limit, under every profile,
 | SOC unknown | The SOC target, never the solar max |
 | The charge limit changes without a write by ha-ems | The user set it: it becomes the temporary target until unplug, and ha-ems leaves it |
 
-ha-ems writes the charge limit only when it changes, and waits a configured time for the read-back. The charge limit cannot be written when no entity is mapped for it, the write fails, or the read-back does not show it in that time. ha-ems then exposes that as a fact and stops the charger itself at the same SOC, once an SOC is known.
+When the charge limit cannot be written, ha-ems exposes that as a fact and stops the charger itself at the same SOC, once an SOC is known.
 
 The charge limit stays in the car as last written. It replaces what the user set before plug-in, it stays after unplug, and when ha-ems stops it bounds what the charger's safe current can still deliver ([ADR 0007](0007-safety-net-outside-ha-ems.md)).
 
@@ -76,11 +76,11 @@ Manual is the third profile. A fourth, Battery first, comes with the home batter
 
 ## Deadline
 
-The deadline is the next departure time, from a departure time per weekday. The "last day home" date names the last day the vehicle stays home: the deadline is then the first departure time on a later day. A date in the past means none. A weekday without a departure time is skipped. Dates and departure times are in Home Assistant's time zone. A mapped entity can override the deadline in a later version.
+The deadline is the next departure time, from a departure time per weekday. The "last day home" date names the last day the vehicle stays home: the deadline is then the first departure time on a later day. A weekday without a departure time is skipped. A mapped entity can override the deadline in a later version.
 
 ## Decision reason
 
-Every change of charge mode, every raise of the peak limit above the peak target, and every start of an intervention by peak protection or the fuse clamp exposes its decision reason as a fact: a short reason code as the state, the values it rests on as attributes.
+Every change of charge mode, every raise of the peak limit above the peak target, and every start of an intervention by peak protection or the fuse clamp exposes its decision reason, with the values it rests on, as a fact.
 
 ## Why
 
