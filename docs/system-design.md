@@ -83,7 +83,7 @@ The IDesign decomposition of ha-ems ([ADR 0001](adr/0001-idesign-method.md)). Te
 | Profile to Manual with Fixed 16 A, "respect peak" off | The PlanManager saves the changed input and runs the planner. The planner result gets Fixed; the next cycle reads it in step 3. Step 9 applies the fuse clamp and the stale fallback only |
 | A kettle in CapTar: the quarter-hour budget no longer covers the minimum current | Step 9 says "must stop". Step 10 gives zero at once and the cooldown starts |
 | A microwave in CapTar: the headroom drops to 3 A, the quarter-hour budget still covers the minimum current | Step 9 gives 3 A without "must stop". Step 10 holds the minimum current for the hold time |
-| The car stops at its charge limit | The charger draw of step 6 is zero, so it takes nothing from the headroom. Step 10 starts no hold time and no cooldown for it. How it is recognised comes with Guard |
+| The car stops by itself, such as a guest vehicle that is full | Nothing special happens. Step 11 keeps writing the setpoint the charge mode gives, and the car decides whether it draws. The charger draw of step 6 is zero, so it takes nothing from the headroom. ha-ems did not stop, so no hold time and no cooldown start |
 | Restart in a charge session | ha-ems waits until Home Assistant has started. The planner runs once, then the control clock starts. The cycle state is empty, liveness is unknown until the first cycle outside simulation, and the charge session comes from StateAccess |
 | Another car replaces this one | Other entities are mapped in the config flow. No component changes |
 | The home battery arrives | Expected: a BatteryAccess is added, the BalanceEngine divides solar surplus and headroom over two flexible assets, the ProfileEngine gains Battery first and the ControlManager writes a second setpoint. The PlanningEngine may become an optimiser ([ADR 0005](adr/0005-profiles-choose-charge-modes.md)) |
@@ -116,6 +116,7 @@ Detail below the level of an ADR.
 | The cycle state starts empty at a start, at a reload and when simulation is turned on or off. Nothing of it is saved | A pause in simulation is not a stop ([ADR 0007](adr/0007-safety-net-outside-ha-ems.md)), and with a safe current above zero the charger has already undone a stop from before a restart. With a safe current of zero the car can start once sooner than the cooldown allows |
 | After a start or a reload ha-ems waits until Home Assistant has started. The planner then runs once, and only after that the setup of ha-ems starts the control clock. The planner result is not saved | The control cycle never steers on an old planner result. A mapped entity that is still missing then is stale |
 | Every charge mode rounds the wanted current down to a whole ampere | Above the minimum current nothing comes from the grid, as [ADR 0005](adr/0005-profiles-choose-charge-modes.md) says of Solar: "to the minimum current, never further". It replaces the earlier rule that Solar rounds up |
+| ha-ems does not recognise a car that stops by itself. It keeps writing the setpoint of the charge mode | The setpoint stays within the headroom and the fuse clamp, so a car that draws again fits. It replaces the earlier rule that ha-ems does not raise the current for such a car |
 | The interval of the control cycle is a setting | It is a control interval tied to the charger's validity time, not the polling of a device |
 | Liveness is recorded | At 10 s it writes 8,640 recorder rows a day. An integration cannot keep its own state out of the recorder, so the user documentation gives the exclusion. Values that change every cycle are not recorded as attributes |
 
@@ -131,7 +132,6 @@ Detail below the level of an ADR.
 | Unplug is a plug state; unavailable or unknown is not unplug | Plan |
 | The cases of starting and stopping in step 10, also with an empty cycle state, in Off and with no car plugged in | Guard |
 | The stale meter through steps 9 and 10 | Guard |
-| Recognising a car that stops by itself | Guard |
 | The sensor for the quarter-hour average and the meter's reporting rate | Guard |
 | Maximum age of the month peak | Guard |
 | `force_update` for discovered MQTT sensors | Guard |
