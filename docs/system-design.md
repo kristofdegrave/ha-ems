@@ -58,34 +58,20 @@ The IDesign decomposition of ha-ems ([ADR 0001](adr/0001-idesign-method.md)). Te
 | 2 | ControlManager | SettingsAccess | Simulation, minimum current, margins, fuse rating, hold time, cooldown, averaging time, the current of Fixed, "respect peak" |
 | 3 | ControlManager | StateAccess | The planner result and the cycle state. When simulation differs from the previous cycle, the cycle starts from an empty cycle state |
 | 4 | ControlManager | MeterAccess | Grid power, current per phase, quarter-hour average, since when it is stale |
-| 5 | ControlManager | ChargerAccess | Plug state, power, read-back, the last setpoint written, whether it landed, stale or not |
+| 5 | ControlManager | ChargerAccess | Plug state, power, read-back, the last setpoint written, whether it landed, stale or not. ChargerAccess forgets what it wrote when simulation is turned on |
 | 6 | ControlManager | BalanceEngine | The charger draw: the lower of the charger's power reading and the last setpoint written times the voltage; with nothing written, the reading. From it the household baseline and the solar surplus. The solar surplus is averaged over the averaging time (default 40 s) for step 7 only |
 | 7 | ControlManager | ChargeModeEngine | The current the charge mode wants. Solar rounds up to a whole ampere, SolarOnly down |
 | 8 | ChargeModeEngine | PriceAccess | Only in Solar with solar surplus above zero and below the minimum current: the blended price against the lowest import price up to the end of the horizon |
 | 9 | ControlManager | ProtectionEngine | The lowest of the wanted current, the headroom and the fuse clamp. "Must stop" when the quarter-hour budget or the fuse no longer covers the minimum current. On a stale meter the fallback of [ADR 0007](adr/0007-safety-net-outside-ha-ems.md), in every charge mode. Fixed with "respect peak" off skips the headroom and the quarter-hour budget only |
-| 10 | ControlManager | AntiCyclingEngine | The table below. Returns the setpoint, the new cycle state and the decision reason |
+| 10 | ControlManager | AntiCyclingEngine | Starting and stopping as in [ADR 0008](adr/0008-two-layers-clock-and-triggers.md): the hold time, the cooldown and the start condition. Returns the setpoint, the new cycle state and the decision reason |
 | 11 | ControlManager | ChargerAccess | Writes the setpoint, every cycle, changed or not, with a timeout below the interval. Skipped in simulation |
 | 12 | ControlManager | StateAccess | The new cycle state |
 | 13 | ControlManager | Publisher | The cycle result for the facts. Then liveness on its own, only outside simulation and only when the write of step 11 succeeded, never the same value twice |
 
-Step 10, with the current of step 9 as input. The first case that applies decides:
-
-| Case | Setpoint |
-|---|---|
-| "Must stop" | Zero at once. A stop by ha-ems |
-| The car does not charge, and the current is below the minimum current | Zero |
-| The charger is stopped by ha-ems, and the cooldown has not passed | Zero |
-| The car charges, the current is below the minimum current, and the charge mode is the one of the previous cycle | The minimum current for the hold time, then zero. A stop by ha-ems |
-| The car charges, the current is below the minimum current, and the charge mode changed in this cycle | Zero at once. A stop by ha-ems |
-| The car stopped by itself | The minimum current, until the car draws again |
-| Otherwise | The current of step 9 |
-
-The start condition is the "must stop" of step 9: a stopped charger does not start while it holds. An empty cycle state holds no stop by ha-ems and no previous charge mode, so neither the cooldown nor the rule for a changed charge mode applies in the first cycle.
-
 | Kept between steps | Content | Written by |
 |---|---|---|
 | Planner result | The charge mode of now, the peak limit, the quarter-hours chosen for the grid, the end of the horizon | PlanManager, at every planner run |
-| Cycle state | The charge mode and the simulation setting of the previous cycle, since when the hold time runs, since when ha-ems stopped charging, whether the car drew in this charge session and since when it does not, the readings the average needs | ControlManager, step 12 |
+| Cycle state | The charge mode and the simulation setting of the previous cycle, since when the hold time runs, since when ha-ems stopped charging, the readings the average needs | ControlManager, step 12 |
 
 ### Situations
 
@@ -93,11 +79,11 @@ The start condition is the "must stop" of step 9: a stopped charger does not sta
 |---|---|
 | Solar with 3 kW surplus on one phase at 230 V | Steps 1 to 13. Step 6 gives 3 kW, step 7 wants 14 A, step 8 is skipped, steps 9 and 10 leave it, step 11 writes it, step 13 moves liveness |
 | 10 A written, the charger keeps reporting 16 A | Step 5 reports "not landed" once 16 A is no value written within the landing time. Step 13 publishes "charger not responding". Step 11 keeps writing |
-| Simulation on, later off | On: step 3 starts from an empty cycle state, step 11 is skipped and liveness does not move. Nothing was written, so "charger not responding" is unknown and step 6 takes the charger's reading. Off: step 3 starts from an empty cycle state again, so no cooldown applies |
+| Simulation on, later off | On: step 3 starts from an empty cycle state, step 11 is skipped and liveness does not move. ChargerAccess holds nothing written, so "charger not responding" is unknown and step 6 takes the charger's reading. Off: step 3 starts from an empty cycle state again, so no cooldown applies |
 | Profile to Manual with Fixed 16 A, "respect peak" off | The PlanManager saves the changed input and runs the planner. The planner result gets Fixed; the next cycle reads it in step 3. Step 9 applies the fuse clamp and the stale fallback only |
 | A kettle in CapTar: the quarter-hour budget no longer covers the minimum current | Step 9 says "must stop". Step 10 gives zero at once and the cooldown starts |
 | A microwave in CapTar: the headroom drops to 3 A, the quarter-hour budget still covers the minimum current | Step 9 gives 3 A without "must stop". Step 10 holds the minimum current for the hold time |
-| The car stops at its charge limit | Step 10 recognises it by the rule under Decisions and holds the minimum current. The charger draw is zero, so it takes nothing from the headroom |
+| The car stops at its charge limit | The charger draw of step 6 is zero, so it takes nothing from the headroom. Step 10 starts no hold time and no cooldown for it. How it is recognised comes with Guard |
 | Restart in a charge session | ha-ems waits until Home Assistant has started. The planner runs once, then the control clock starts. The cycle state is empty, liveness is unknown until the first cycle outside simulation, and the charge session comes from StateAccess |
 | Another car replaces this one | Other entities are mapped in the config flow. No component changes |
 | The home battery arrives | Expected: a BatteryAccess is added, the BalanceEngine divides solar surplus and headroom over two flexible assets, the ProfileEngine gains Battery first and the ControlManager writes a second setpoint. The PlanningEngine may become an optimiser ([ADR 0005](adr/0005-profiles-choose-charge-modes.md)) |
@@ -127,7 +113,6 @@ Detail below the level of an ADR.
 |---|---|
 | A setpoint has landed when the read-back equals a value ChargerAccess wrote within the landing time, within 0.5 A. The landing time is configured with the charger (default 30 s; as guidance, at least twice the reporting interval of the read-back). Otherwise the fact "charger not responding" is on, also when the read-back is stale. It goes off when the read-back matches again, and it is unknown while nothing was written | The charger entity is polled, so the read-back lags a cycle or two. In simulation or after a start there is nothing to compare. It also works while the setpoint changes every cycle |
 | A write succeeded when the call gave no error within its timeout and the setpoint entity shows the written value when the call returns. Liveness moves only then | Home Assistant gives no error for a missing or unavailable entity. Liveness must not move with nothing written, or the charger never falls back |
-| The car stopped by itself when it drew earlier in this charge session, the setpoint is at or above the minimum current and landed, and the charger draw has been zero for longer than the landing time | It separates a car that is full from one that has not started drawing yet |
 | The cycle state starts empty at a start, at a reload and when simulation is turned on or off. Nothing of it is saved | A pause in simulation is not a stop ([ADR 0007](adr/0007-safety-net-outside-ha-ems.md)), and with a safe current above zero the charger has already undone a stop from before a restart. With a safe current of zero the car can start once sooner than the cooldown allows |
 | After a start or a reload ha-ems waits until Home Assistant has started. The planner then runs once, and only after that the control clock starts. The planner result is not saved | The control cycle never steers on an old planner result. A mapped entity that is still missing then is stale |
 | The interval of the control cycle is a setting | It is a control interval tied to the charger's validity time, not the polling of a device |
@@ -143,6 +128,9 @@ Detail below the level of an ADR.
 | Format of the decision reason | Plan |
 | Sunset from Home Assistant's location | Plan |
 | Unplug is a plug state; unavailable or unknown is not unplug | Plan |
+| The cases of starting and stopping in step 10, also with an empty cycle state, in Off and with no car plugged in | Guard |
+| The stale meter through steps 9 and 10 | Guard |
+| Recognising a car that stops by itself | Guard |
 | The sensor for the quarter-hour average and the meter's reporting rate | Guard |
 | Maximum age of the month peak | Guard |
 | `force_update` for discovered MQTT sensors | Guard |

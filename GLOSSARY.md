@@ -174,7 +174,7 @@ A change the **planner result** depends on, such as plug-in, a reported **SOC** 
 What a **planner run** hands to the **real-time loop**: the **charge mode** of now, the **peak limit**, the quarter-hours chosen for the grid and the end of the **horizon**.
 
 **Cycle state**:
-What the **real-time loop** remembers from one **control cycle** to the next, such as since when the **hold time** runs. It starts empty at every start of ha-ems.
+What the **real-time loop** remembers from one **control cycle** to the next, such as since when the **hold time** runs. It is never saved.
 
 **Real-time loop**:
 The fast layer of ha-ems, which runs the chosen **charge mode** and applies **peak protection** and the **fuse clamp** in every **control cycle**.

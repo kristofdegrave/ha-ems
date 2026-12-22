@@ -14,7 +14,7 @@
 |---|---|
 | Want | The current the charge mode wants, without limits or timers |
 | Limit | The lowest of that current, the headroom and the fuse clamp. "Must stop" when the quarter-hour budget or the fuse no longer covers the minimum current. On a stale meter the fallback of ADR 0007 |
-| Start and stop | A car that charges and falls below the minimum current holds the minimum current for the hold time and then stops. It stops at once on "must stop". After a stop the cooldown applies. Gives the decision reason |
+| Start and stop | Applies the hold time of [ADR 0005](0005-profiles-choose-charge-modes.md) when the current falls below the minimum current, and stops at once on "must stop". After a stop by ha-ems the cooldown and the start condition apply. Gives the decision reason |
 
 ## Why
 
@@ -28,7 +28,6 @@
 - A new charge mode takes effect in the next control cycle, at most one interval later.
 - A change that is not a planner trigger waits for the quarter-hour boundary. A new wait time needs a trigger for its end.
 - [ADR 0001](0001-idesign-method.md) allows a Manager to call another only through a queue. This design needs no such call.
-- The start condition is the "must stop" of the Limit step: a stopped charger does not start while it holds.
 
 ## Considered options
 
