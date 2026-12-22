@@ -27,7 +27,7 @@ The IDesign decomposition of ha-ems ([ADR 0001](adr/0001-idesign-method.md)). Te
 | Engine | BalanceEngine | The charger draw, the household baseline and the solar surplus | A flexible asset is added | Steer, Guard |
 | Engine | ChargeModeEngine | The current each charge mode wants. One implementation per charge mode behind one interface | A charge mode is added or its rule changes | Steer |
 | Engine | ProtectionEngine | Peak protection, the fuse clamp and the fallback on a stale meter | The grid operator's peak rule or the grid connection changes | Steer, Guard |
-| Engine | AntiCyclingEngine | Starting and stopping: hold time and cooldown | The rules for starting and stopping change | Steer, Guard |
+| Engine | AntiCyclingEngine | Starting and stopping: hold time, cooldown and start condition | The rules for starting and stopping change | Steer, Guard |
 | ResourceAccess | MeterAccess | The meter: grid power, current per phase, quarter-hour average, month peak, and since when it is stale | Another kind of meter is mapped | Steer, Guard, Plan |
 | ResourceAccess | ChargerAccess | The charger: setpoint, read-back and whether the setpoint landed, plug state, power, energy delivered, stale or not | Another kind of charger is mapped | Steer, Guard, Plan |
 | ResourceAccess | VehicleAccess | The vehicles: SOC, charge limit, which one is at the charger | Another kind of vehicle is mapped | Plan |
@@ -42,7 +42,7 @@ The IDesign decomposition of ha-ems ([ADR 0001](adr/0001-idesign-method.md)). Te
 | Utility | Logging | | | |
 
 - Engines keep no state. A Manager reads it, passes it in and hands back what comes out.
-- A trigger carries no reading. The PlanManager reads everything through the Access components.
+- A trigger carries no reading. The PlanManager and its Engines read everything through the Access components.
 - A changed input goes from its entity to the PlanManager, which saves it through SettingsAccess at once and then counts it as a planner trigger. The input entities do not restore themselves: they show the value the PlanManager publishes. The simulation switch is on when nothing is saved.
 - The Access components give every reading in one unit and write a setpoint in the unit of its mapped entity. The config flow refuses a mapped entity without a usable unit.
 - The config flow writes the config entry directly, and a change reloads ha-ems. This is Home Assistant's own path, outside the call rules.
@@ -58,7 +58,7 @@ The IDesign decomposition of ha-ems ([ADR 0001](adr/0001-idesign-method.md)). Te
 | 2 | ControlManager | SettingsAccess | Simulation, minimum current, margins, fuse rating, hold time, cooldown, averaging time, the current of Fixed, "respect peak" |
 | 3 | ControlManager | StateAccess | The planner result and the cycle state. When simulation differs from the previous cycle, the cycle starts from an empty cycle state |
 | 4 | ControlManager | MeterAccess | Grid power, current per phase, quarter-hour average, since when it is stale |
-| 5 | ControlManager | ChargerAccess | Plug state, power, read-back, the last setpoint written, whether it landed, stale or not. ChargerAccess forgets what it wrote when simulation is turned on |
+| 5 | ControlManager | ChargerAccess | Plug state, power, read-back, the last setpoint written, whether it landed, stale or not. When simulation is turned on, the ControlManager has ChargerAccess forget what it wrote |
 | 6 | ControlManager | BalanceEngine | The charger draw: the lower of the charger's power reading and the last setpoint written times the voltage; with nothing written, the reading. From it the household baseline and the solar surplus. The solar surplus is averaged over the averaging time (default 40 s) for step 7 only |
 | 7 | ControlManager | ChargeModeEngine | The current the charge mode wants. Solar rounds up to a whole ampere, SolarOnly down |
 | 8 | ChargeModeEngine | PriceAccess | Only in Solar with solar surplus above zero and below the minimum current: the blended price against the lowest import price up to the end of the horizon |
@@ -68,7 +68,7 @@ The IDesign decomposition of ha-ems ([ADR 0001](adr/0001-idesign-method.md)). Te
 | 12 | ControlManager | StateAccess | The new cycle state |
 | 13 | ControlManager | Publisher | The cycle result for the facts. Then liveness on its own, only outside simulation and only when the write of step 11 succeeded, never the same value twice |
 
-| Kept between steps | Content | Written by |
+| Kept between cycles | Content | Written by |
 |---|---|---|
 | Planner result | The charge mode of now, the peak limit, the quarter-hours chosen for the grid, the end of the horizon | PlanManager, at every planner run |
 | Cycle state | The charge mode and the simulation setting of the previous cycle, since when the hold time runs, since when ha-ems stopped charging, the readings the average needs | ControlManager, step 12 |
@@ -114,7 +114,7 @@ Detail below the level of an ADR.
 | A setpoint has landed when the read-back equals a value ChargerAccess wrote within the landing time, within 0.5 A. The landing time is configured with the charger (default 30 s; as guidance, at least twice the reporting interval of the read-back). Otherwise the fact "charger not responding" is on, also when the read-back is stale. It goes off when the read-back matches again, and it is unknown while nothing was written | The charger entity is polled, so the read-back lags a cycle or two. In simulation or after a start there is nothing to compare. It also works while the setpoint changes every cycle |
 | A write succeeded when the call gave no error within its timeout and the setpoint entity shows the written value when the call returns. Liveness moves only then | Home Assistant gives no error for a missing or unavailable entity. Liveness must not move with nothing written, or the charger never falls back |
 | The cycle state starts empty at a start, at a reload and when simulation is turned on or off. Nothing of it is saved | A pause in simulation is not a stop ([ADR 0007](adr/0007-safety-net-outside-ha-ems.md)), and with a safe current above zero the charger has already undone a stop from before a restart. With a safe current of zero the car can start once sooner than the cooldown allows |
-| After a start or a reload ha-ems waits until Home Assistant has started. The planner then runs once, and only after that the control clock starts. The planner result is not saved | The control cycle never steers on an old planner result. A mapped entity that is still missing then is stale |
+| After a start or a reload ha-ems waits until Home Assistant has started. The planner then runs once, and only after that the setup of ha-ems starts the control clock. The planner result is not saved | The control cycle never steers on an old planner result. A mapped entity that is still missing then is stale |
 | The interval of the control cycle is a setting | It is a control interval tied to the charger's validity time, not the polling of a device |
 | Liveness is recorded | At 10 s it writes 8,640 recorder rows a day. An integration cannot keep its own state out of the recorder, so the user documentation gives the exclusion. Values that change every cycle are not recorded as attributes |
 
