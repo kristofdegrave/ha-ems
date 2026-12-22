@@ -5,7 +5,7 @@ The shared language of ha-ems. One entry per term; edit via the `domain-modeling
 ## Energy
 
 **Solar surplus**:
-The power the flexible assets could use without importing: what they draw now plus what the house sends to the grid. One value for the whole house.
+The power the **flexible assets** could use without importing: what they draw now plus what the house sends to the grid. One value for the whole house.
 _Avoid_: excess
 
 **Solar forecast**:
@@ -15,7 +15,7 @@ The expected solar production for the coming hours and days.
 The share of the **solar forecast** the **planner** counts on.
 
 **Grid share**:
-The part of a flexible asset's power that comes from the grid while it follows the **solar surplus**. It follows from the prices and is not an input.
+The part of a **flexible asset**'s power that comes from the grid while it follows the **solar surplus**. It follows from the prices and is not an input.
 
 **Tariff**:
 The price structure of the user's energy contract, such as fixed, day and night, or dynamic. ha-ems sees it only through the **import price** and the **export price**.
@@ -73,10 +73,10 @@ The energy the house may still import in the current quarter-hour of the grid op
 Keeping every quarter-hour within the **peak limit** by steering the **flexible assets**. **Fixed** with **respect peak** off is exempt.
 
 **Household baseline**:
-The power drawn by everything in the house that is not a flexible asset.
+The power drawn by everything in the house that is not a **flexible asset**.
 
 **Headroom**:
-The power left for the flexible assets: the **peak limit** minus the **safety margin** and the **household baseline**. One value for the whole house.
+The power left for the **flexible assets**: the **peak limit** minus the **safety margin** and the **household baseline**. One value for the whole house.
 
 **Fuse clamp**:
 The hard, instantaneous limit on the grid connection current, above every profile.
@@ -161,7 +161,7 @@ The SOC a managed vehicle must reach by the deadline. A temporary target replace
 The SOC below which a **managed vehicle** charges at once under **Optimized** and **Deadline first**.
 
 **Target margin**:
-How far below its **SOC target** a **managed vehicle** may end before the **peak limit** is raised above the **peak target** for it.
+How far below its **SOC target** a **managed vehicle** may end under **Optimized** before the **peak limit** is raised above the **peak target** for it.
 
 **Solar max**:
 The SOC above the SOC target up to which a vehicle charges from solar surplus only.
@@ -174,13 +174,13 @@ _Avoid_: departure time (that is the input the deadline comes from)
 The power needed to reach the SOC target by the deadline, counting charging loss and the time margin.
 
 **Time margin**:
-The time before the deadline by which charging aims to be finished.
+The time before the **deadline** by which charging aims to be finished. **Optimized** and **Deadline first** each have their own.
 
 **Horizon**:
 The period from now until the deadline.
 
 **Solar reserve**:
-The part of the SOC target left for expected solar to fill within the horizon, instead of charging it from the grid.
+The part of the **SOC target** left for expected solar to fill within the **horizon**, instead of charging it from the grid.
 
 ## Anti-cycling
 
@@ -219,10 +219,13 @@ The applied value a device reports after a setpoint, confirming it landed.
 The reason for a change of **charge mode** or an intervention of **peak protection** or the **fuse clamp**, with the values it rests on, exposed as a **fact**.
 
 **Stale**:
-Said of a **mapped entity** whose reading is unavailable, unknown or older than its maximum age.
+Said of a **mapped entity** whose reading is unavailable, unknown or older than its **maximum age**.
+
+**Maximum age**:
+How long a **mapped entity** may go without reporting before its reading is **stale**.
 
 **Liveness**:
-The **fact** that holds when the **real-time loop** last completed a cycle in which ha-ems controlled the charger. It stands still during **simulation**.
+The **fact** that holds when the **real-time loop** last completed a cycle outside **simulation**.
 
 **Simulation**:
 ha-ems computing and exposing what it would do while it writes no **setpoint**.

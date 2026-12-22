@@ -5,7 +5,7 @@ ha-ems minimises the energy cost of the house. Two limits are hard for the plann
 | Limit | Value | Who may exceed it |
 |---|---|---|
 | **Fuse clamp** | Configured per phase | Nobody |
-| **Peak ceiling** | The configured maximum (default 4 kW), or the month peak when that is already higher. Deadline first has its own configured maximum, which starts at the same value | Only the Fixed charge mode, when the user turns "respect peak" off |
+| **Peak ceiling** | The configured maximum (default 4 kW), or the month peak when that is already higher. Deadline first uses its own configured maximum in the same way; it starts at the same value | Only the Fixed charge mode, when the user turns "respect peak" off |
 | **Peak target** | The month peak, at least the peak floor (default and minimum 2.5 kW) | The deadline, up to the peak ceiling |
 
 The safety margin (default 250 W) is kept free under the peak limit.
@@ -26,7 +26,7 @@ A cheap price never lifts the peak limit above the peak target.
 - **Cheap hours don't pay:** moving 0.5 kWh into a negative-price hour saves about 0.18 EUR and costs 2.40 EUR of peak. Break-even needs a forecast of the rest of the month.
 - **Peak floor:** a house that reaches 3.5 kW every month by cooking gains nothing from charging under 2.5 kW in the first days.
 - **Charging reimbursement:** an optional mapped entity per managed vehicle gives the amount per kWh. It lowers every source by the same amount, so it changes no decision. It only feeds the cost facts.
-- **Own ceiling for Deadline first:** the user decides beforehand what a met deadline may cost at most. Set to the charger's maximum, only the fuse clamp still limits it.
+- **Own ceiling for Deadline first:** the user decides beforehand what a met deadline may cost at most.
 
 ## Considered options
 
