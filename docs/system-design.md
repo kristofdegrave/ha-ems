@@ -110,6 +110,8 @@ Step 10 looks at the setpoint of the previous cycle only: ha-ems charges when it
 
 Every change of the setpoint from above zero to zero starts the cooldown, whatever caused it. With no car plugged in the setpoint is zero and the cycle state starts empty, so neither a hold time nor a cooldown carries over to the next car. A plug state that is unavailable or unknown is not an unplug.
 
+An empty cycle state counts as stopped with no cooldown running. The first cycle writes the limit of step 9 when that is at least the minimum current, and zero otherwise: no hold time, and that zero starts no cooldown.
+
 ## Planner triggers
 
 The planner runs on every quarter-hour boundary and on each trigger below. The PlanManager takes triggers within 2 s together: the run starts 2 s after the first.
