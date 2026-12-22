@@ -136,7 +136,7 @@ The **charge mode** that follows the **solar surplus** with no grid top-up outsi
 The **charge mode** that charges at a current the user sets.
 
 **Respect peak**:
-The **input** of **Fixed** that says whether it stays within the **headroom**. When off, only the **fuse clamp** limits it.
+The **input** of **Fixed** that says whether it stays within the **headroom**. When off, only the **fuse clamp** and the fallback on a **stale** meter limit it.
 
 **CapTar**:
 The **charge mode** that charges as fast as the **headroom** allows.
