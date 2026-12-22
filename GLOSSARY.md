@@ -176,7 +176,7 @@ The state of charge of a vehicle, in percent.
 The **SOC** a **managed vehicle** must reach by the **deadline**. A **temporary target** replaces it until unplug.
 
 **Temporary target**:
-The target the user sets for one **charge session**, through the ha-ems **input** or by changing the car's **charge limit**, which replaces the **SOC target** until unplug.
+The target the user sets for one **charge session**, through the ha-ems **input** or by changing the car's **charge limit**, which replaces the **SOC target** and the **solar max** until unplug.
 
 **SOC floor**:
 The **SOC** below which a **managed vehicle** charges at once under **Optimized** and **Deadline first**.

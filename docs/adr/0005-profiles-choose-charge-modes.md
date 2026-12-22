@@ -85,7 +85,7 @@ For a managed vehicle ha-ems writes the car's charge limit, under every profile 
 | Any other charge mode under Manual | The SOC target |
 | No SOC reported in this charge session | The SOC target, never the solar max |
 
-A temporary target replaces the SOC target in every row. The user sets it through the ha-ems input or on the car: a charge limit that changes without a write by ha-ems becomes the temporary target until unplug. A change to or from unavailable or unknown is never a user change.
+A temporary target has priority over the table until unplug. The user sets it through the ha-ems input or on the car: a charge limit that changes without a write by ha-ems becomes the temporary target. ha-ems plans to it and no longer moves the charge limit in that charge session, so the car does not charge above it, on surplus neither, and the solar max does not apply. A change to or from unavailable or unknown is never a user change.
 
 When the charge limit cannot be written, ha-ems exposes that as a fact and stops the charger itself at the same SOC, once an SOC is known.
 
