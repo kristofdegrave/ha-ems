@@ -1,0 +1,42 @@
+# Two layers: a clocked control cycle and a triggered planner
+
+[ADR 0005](0005-profiles-choose-charge-modes.md) splits deciding into a planner and a real-time loop. This record fixes when each runs, how the planner result reaches the real-time loop, and in which order a control cycle decides the current.
+
+| Question | Decision |
+|---|---|
+| What starts a control cycle | A fixed clock, and nothing else. The interval is configured (default 10 s, minimum 1 s) and stays well below the charger's validity time ([ADR 0007](0007-safety-net-outside-ha-ems.md)). A cycle reads the latest readings |
+| What starts a planner run | Every quarter-hour boundary, and each planner trigger: a change the charge mode depends on, such as plug-in, a reported SOC, a changed input, a new price, sunset or the end of a wait time |
+| Who sets the charge mode | The planner only, in every profile. Under Manual it passes on the charge mode the user picked. The real-time loop steers the power within that charge mode and guards the limits |
+| How the planner result reaches the real-time loop | The planner leaves it where the real-time loop reads it at the start of every control cycle. Neither calls the other |
+| How a control cycle decides the current | In three steps, each with one task, in this order: |
+
+| Step | Task |
+|---|---|
+| Want | The current the charge mode wants, without limits or timers |
+| Limit | The lowest of that current, the headroom and the fuse clamp. "Must stop" when the quarter-hour budget or the fuse no longer covers the minimum current, or the meter is stale |
+| Start and stop | Below the minimum current: hold the minimum current for the hold time, or stop on "must stop". Applies the cooldown and the start condition. Gives the decision reason |
+
+## Why
+
+- **One trigger per layer:** a silent meter cannot stop a clocked control cycle, so the stale rule of ADR 0007 keeps working.
+- **A change works at once:** a planner trigger starts a run when the user or the car changes something. The quarter-hour boundary catches a trigger that is missing.
+- **One place per decision:** the charge mode is chosen in the planner only, and starting and stopping in the last step only, so the cooldown and the decision reason follow every stop.
+- **Small charge modes:** without limits and timers, Fixed is one number.
+
+## Consequences
+
+- A new charge mode takes effect in the next control cycle, at most one interval later.
+- A change that is not a planner trigger waits for the quarter-hour boundary. A new wait time needs a trigger for its end.
+- [ADR 0001](0001-idesign-method.md) allows a Manager to call another only through a queue. This design needs no such call.
+
+## Considered options
+
+- **A control cycle per meter report.** Rejected: a second clock is still needed for a silent meter, and it gives 86,400 cycles a day at one report a second.
+- **The planner on quarter-hour boundaries only.** Rejected: a changed input or a reached SOC target would wait up to 15 minutes.
+- **The planner in every control cycle.** Rejected: there is no slow layer left, and a plan recomputed every 10 s can flip between two near-equal quarter-hours.
+- **The planner on a clock of one minute.** Not chosen: quarter-hour boundaries with triggers react at once and run less often.
+- **The real-time loop chooses the charge mode from the plan and the SOC.** Rejected: the vehicle reports its SOC every few minutes at best, so it gains nothing, and the charge mode would be chosen in two layers.
+- **A message from the planner to the real-time loop.** Rejected: the control cycle would get a second trigger.
+- **One Manager for both layers.** Rejected: planning and steering are two sequences with their own pace.
+- **Limits first, then one step that picks the current and decides on stopping.** Not chosen: the charge mode would also carry the timers.
+- **The charge mode decides, protection clamps last.** Rejected: a stop by peak protection would start no cooldown and expose no decision reason.

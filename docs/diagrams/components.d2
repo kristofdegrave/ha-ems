@@ -16,18 +16,20 @@ managers: Managers {
 engines: Engines {
   planning: PlanningEngine
   profile: ProfileEngine
+  balance: BalanceEngine
   mode: ChargeModeEngine
   protection: ProtectionEngine
+  cycling: AntiCyclingEngine
 }
 
 ra: ResourceAccess {
-  meter: MeterAccess
-  charger: ChargerAccess
   vehicle: VehicleAccess
-  price: PriceAccess
   forecast: ForecastAccess
+  price: PriceAccess
   settings: SettingsAccess
   state: StateAccess
+  meter: MeterAccess
+  charger: ChargerAccess
 }
 
 resources: Resources {
@@ -43,16 +45,26 @@ util: Utilities {
 
 clients.clock -> managers.control
 clients.triggers -> managers.plan
-clients.entities -> managers.plan
-clients.config -> managers.plan
+clients.entities -> managers.plan: changed input
+clients.entities -> util.publisher: subscribes {style.stroke-dash: 3}
+clients.config -> resources.entry: Home Assistant's own path {style.stroke-dash: 3}
 
 managers.plan -> engines.planning
 managers.plan -> engines.profile
+managers.control -> engines.balance
 managers.control -> engines.mode
 managers.control -> engines.protection
+managers.control -> engines.cycling
 
-managers.plan -> ra
-managers.control -> ra
+managers.plan -> ra.vehicle
+managers.plan -> ra.settings
+managers.plan -> ra.state
+managers.plan -> ra.meter
+managers.plan -> ra.charger
+managers.control -> ra.settings
+managers.control -> ra.state
+managers.control -> ra.meter
+managers.control -> ra.charger
 engines.planning -> ra.price
 engines.planning -> ra.forecast
 engines.mode -> ra.price
@@ -67,4 +79,5 @@ ra.settings -> resources.entry
 ra.settings -> resources.store
 ra.state -> resources.store
 
-managers -> util
+managers.plan -> util.publisher: publishes
+managers.control -> util.publisher: publishes

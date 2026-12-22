@@ -1,4 +1,5 @@
 # Call chain of Steer: one control cycle, docs/system-design.md
+# A dashed call is skipped in simulation.
 shape: sequence_diagram
 
 clock: Control clock
@@ -7,9 +8,11 @@ settings: SettingsAccess
 state: StateAccess
 meter: MeterAccess
 charger: ChargerAccess
-protection: ProtectionEngine
+balance: BalanceEngine
 mode: ChargeModeEngine
 price: PriceAccess
+protection: ProtectionEngine
+cycling: AntiCyclingEngine
 publisher: Publisher
 
 clock -> control: 1 run control cycle
@@ -17,10 +20,11 @@ control -> settings: 2 read settings
 control -> state: 3 read planner result and cycle state
 control -> meter: 4 read meter
 control -> charger: 5 read charger
-control -> protection: 6 limits
+control -> balance: 6 baseline and solar surplus
 control -> mode: 7 wanted current
-mode -> price: 8 prices
-control -> protection: 9 clamp
-control -> charger: 10 write setpoint {style.stroke-dash: 3}
-control -> state: 11 save cycle state
-control -> publisher: 12 publish cycle result
+mode -> price: 8 prices (Solar)
+control -> protection: 9 limit
+control -> cycling: 10 start and stop
+control -> charger: 11 write setpoint (not in simulation) {style.stroke-dash: 3}
+control -> state: 12 save cycle state
+control -> publisher: 13 publish cycle result, then liveness
