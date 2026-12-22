@@ -1,16 +1,22 @@
 # IDesign layers and call rules, ADR 0001
 direction: down
 
-client: Clients
-manager: Managers
-engine: Engines
-ra: ResourceAccess
-resource: Resources
-util: Utilities {style.stroke-dash: 3}
+stack: Layers {
+  client: Clients
+  manager: Managers
+  other: Another Manager
+  engine: Engines
+  ra: ResourceAccess
+  resource: Resources
 
-client -> manager: calls
-manager -> engine: calls
-manager -> ra: calls
-engine -> ra: calls
-ra -> resource: calls
-manager -> manager: via queue {style.stroke-dash: 3}
+  client -> manager
+  manager -> engine
+  manager -> ra
+  engine -> ra
+  ra -> resource
+  manager -> other: via queue {style.stroke-dash: 3}
+}
+
+util: Utilities
+
+stack -> util

@@ -1,5 +1,7 @@
 # Diagram format: D2 source, committed SVG
 
+The IDesign design ([ADR 0001](0001-idesign-method.md)) needs layer, call chain and project network diagrams whose changes can be reviewed in a PR.
+
 Diagrams are written in D2 and rendered to SVG. Both files are committed side by side in `docs/diagrams/`: `<name>.d2` is the source and the reviewed diff, `<name>.svg` is the build output that GitHub renders. Nobody edits an SVG by hand.
 
 | Diagram | Source |
@@ -26,6 +28,6 @@ Render with `d2 <name>.d2 <name>.svg`. The sample is [layers.d2](../diagrams/lay
 ## Considered options
 
 - **Mermaid CLI.** Rejected: SVG export needs headless Chrome, and it has no critical path support.
-- **PlantUML.** Rejected: needs Java and Graphviz, and a network with float is awkward.
+- **PlantUML.** Rejected: needs Java, and a network with float is awkward.
 - **Script only.** Rejected: we would own the layout code of every diagram type.
 - **Hand-written SVG.** Rejected: unreviewable diffs and no text source.
