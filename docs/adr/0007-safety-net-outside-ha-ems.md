@@ -5,7 +5,7 @@ ha-ems applies the fuse clamp and peak protection in every control cycle, but it
 | Layer | Owner | Behaviour |
 |---|---|---|
 | Fuse clamp | ha-ems | Per phase, in every charge mode: the charger gets at most the fuse rating minus the other current on that phase minus a fuse margin, configured separately from the safety margin. The busiest phase decides |
-| Liveness | ha-ems | A fact holds the time of the last control cycle outside simulation. Every such cycle first writes its setpoint and then gives the fact a new value, never the same value twice. The cycle interval is at least one second and well below the charger's validity time. It is unknown until the first such cycle after a start or reload, and it is not restored |
+| Liveness | ha-ems | A fact holds the time of the last control cycle outside simulation. Every such cycle first writes its setpoint and then gives the fact a new value, never the same value twice. The cycle interval is at least one second and well below the charger's validity time. The liveness fact is unknown until the first such cycle after a start or reload, and it is not restored |
 | Heartbeat | HA config | Forwards the setpoint to the charger each time the liveness fact gets a new value, and never on a change of the setpoint entity alone. A change to or from unknown or unavailable forwards nothing. The setpoint entity must show the written value as soon as the write returns, as an `input_number` does |
 | Safe current | Charger | When the setpoint is not renewed within the validity time, the charger falls back to its safe current |
 
@@ -17,11 +17,11 @@ Heartbeat, validity time and safe current are the charger's own terms, not ha-em
 
 ## Stale readings
 
-A mapped entity that is unavailable or unknown is stale at once. Only the meter and the charger also have a maximum age, measured from their last report (`last_reported`, not the last change) and configured with the mapping (default 90 s for the meter and 180 s for the charger; as guidance, at least twice the source's reporting interval). The maximum age can be switched off for the charger, which may report only when its value changes, and never for the meter. A price or a forecast can hold for hours and is never stale by age. ha-ems falls back to the cautious side and exposes the fallback as a fact.
+A mapped entity that is unavailable or unknown is stale at once. Only the meter and the charger also have a maximum age, measured from their last report (`last_reported`, not the last change) and configured with the mapping (default 90 s for the meter and 180 s for the charger; as guidance, at least twice the source's reporting interval). The maximum age can be switched off for the charger, which may report only when its value changes, and never for the meter. The meter is mapped to the entity its device integration writes, not to a template or helper derived from it, because only that entity reports an unchanged value. A price or a forecast can hold for hours and is never stale by age. ha-ems falls back to the cautious side and exposes the fallback as a fact.
 
 | Mapped entity | Fallback |
 |---|---|
-| Meter | While the meter is silent but within its maximum age, the last setpoint holds. Once it is stale (at once when unavailable or unknown): minimum current, and a stop a fixed 5 min after it went stale. The first fresh reading resumes normal control; after a stop, cooldown and the start condition apply |
+| Meter | While the meter is silent but within its maximum age, the last setpoint holds. Once it is stale (at once when unavailable or unknown): at most the minimum current, a stopped charger stays stopped, and a stop a fixed 5 min after it went stale. The first fresh reading resumes normal control; after a stop, cooldown and the start condition apply |
 | Charger | Keep writing the setpoint, expose "charger not responding" |
 | Vehicle SOC | Once it was reported in the charge session: estimate from the energy the charger delivered. Before that: the SOC wait time, then guest mode ([ADR 0005](0005-profiles-choose-charge-modes.md)) |
 | Price | Last week's prices ([ADR 0006](0006-price-curve-from-all-in-entities.md)) |

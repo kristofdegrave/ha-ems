@@ -5,7 +5,7 @@ ha-ems minimises the energy cost of the house. Two limits are hard for the plann
 | Limit | Value | Who may exceed it |
 |---|---|---|
 | **Fuse clamp** | Configured per phase | Nobody, while the meter reports ([ADR 0007](0007-safety-net-outside-ha-ems.md)) |
-| **Peak ceiling** | The configured maximum (default 4 kW), or the month peak when that is already higher. Deadline first uses its own configured maximum in the same way; its default is the same value | Only the Fixed charge mode, when the user turns "respect peak" off |
+| **Peak ceiling** | The configured maximum (default 4 kW), or the month peak when that is already higher. Deadline first uses its own configured maximum in the same way; its default is the value configured for the peak ceiling | Only the Fixed charge mode, when the user turns "respect peak" off |
 | **Peak target** | The month peak, at least the peak floor (default and minimum 2.5 kW) | The deadline, up to the peak ceiling. Fixed, when the user turns "respect peak" off |
 
 The safety margin (default 250 W) is kept free under the peak limit.
@@ -18,7 +18,7 @@ When the SOC target cannot be reached under the peak target, the planner acts in
 2. Optimized only: use the time margin as well.
 3. Raise the peak limit above the peak target to the lowest value that suffices, never above the peak ceiling. Optimized raises it only to reach the SOC target minus the **target margin** of the vehicle (default 5 percentage points of SOC). Deadline first raises it for the full SOC target.
 
-Two facts report the outcome under Optimized and Deadline first, whenever a deadline and an SOC exist; otherwise they are unknown. The expected SOC at the deadline is a number. "Deadline unreachable" is on when, even at the peak ceiling of the profile, the car ends below what the profile aims for: the SOC target minus the target margin in Optimized, the SOC target in Deadline first. The expected ready time is exposed next to them.
+Three facts report the outcome under Optimized and Deadline first, whenever a deadline and an SOC exist; otherwise all three are unknown. The expected SOC at the deadline is a number. "Deadline unreachable" is on when, even at the peak ceiling of the profile, the car ends below what the profile aims for: the SOC target minus the target margin in Optimized, the SOC target in Deadline first. The expected ready time is the third.
 
 A cheap price never lifts the peak limit above the peak target.
 

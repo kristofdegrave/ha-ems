@@ -15,7 +15,7 @@ The expected solar production for the coming hours and days.
 The share of the **solar forecast** the **planner** counts on.
 
 **Grid share**:
-The part of a **flexible asset**'s power that comes from the grid while it follows the **solar surplus**. It follows from the prices and is not an input.
+The part of a **flexible asset**'s power that comes from the grid while it follows the **solar surplus**. It is what the **minimum current** needs beyond the surplus; the prices decide whether it is allowed, and it is not an input.
 
 **Tariff**:
 The price structure of the user's energy contract, such as fixed, day and night, or dynamic. ha-ems sees it only through the **import price** and the **export price**.
@@ -159,7 +159,10 @@ The rule that waiting for sun is allowed only while the grid can still deliver t
 The slow layer of ha-ems, which sets the **charge mode** per quarter-hour over the **horizon** as the active **profile** directs, by planning the quarter-hours that charge from the grid.
 
 **Real-time loop**:
-The fast layer of ha-ems, which runs the chosen **charge mode** and applies **peak protection** and the **fuse clamp** in every control cycle.
+The fast layer of ha-ems, which runs the chosen **charge mode** and applies **peak protection** and the **fuse clamp** in every **control cycle**.
+
+**Control cycle**:
+One pass of the **real-time loop**: read, decide, write the **setpoint**.
 
 ## Charging goals
 
@@ -180,11 +183,11 @@ The SOC above the SOC target up to which a vehicle charges from solar surplus on
 
 **Deadline**:
 The next future departure of the **vehicle at charger**, or the first one after its **last day home**.
+_Avoid_: departure time (that is the input the deadline comes from)
 
 **Last day home**:
 The date up to and including which a **managed vehicle** stays home, so that no departure before the next day counts as its **deadline**.
 _Avoid_: home until
-_Avoid_: departure time (that is the input the deadline comes from)
 
 **Required power**:
 The power needed to reach the SOC target by the deadline, counting charging loss and the time margin.
@@ -244,7 +247,7 @@ The time at which ha-ems expects the **vehicle at charger** to reach its **SOC t
 The **fact** that is on when the **expected SOC** stays below what the active **profile** aims for, even at its **peak ceiling**.
 
 **Decision reason**:
-The reason for a change of **charge mode** or an intervention of **peak protection** or the **fuse clamp**, with the values it rests on, exposed as a **fact**.
+The reason for a change of **charge mode**, a raise of the **peak limit** above the **peak target**, or an intervention of **peak protection** or the **fuse clamp**, with the values it rests on, exposed as a **fact**.
 
 **Stale**:
 Said of a **mapped entity** whose reading is unavailable, unknown or older than its **maximum age**.
@@ -253,7 +256,7 @@ Said of a **mapped entity** whose reading is unavailable, unknown or older than 
 How long the meter or the charger may go without reporting before its reading is **stale**. The meter always has one.
 
 **Liveness**:
-The **fact** that holds when the **real-time loop** last completed a cycle outside **simulation**.
+The **fact** that holds when the **real-time loop** last completed a **control cycle** outside **simulation**.
 
 **Simulation**:
 ha-ems computing and exposing what it would do while it writes no **setpoint**.

@@ -16,7 +16,7 @@ A charge mode behaves the same under every profile.
 
 Defaults: hold time 5 min, cooldown 2 min.
 
-When the headroom is below the minimum current, CapTar and Fixed with "respect peak" on stay at the minimum current for the hold time and then stop. Peak protection stops them at once when the quarter-hour budget no longer covers the minimum current.
+When the headroom is below the minimum current, CapTar and Fixed with "respect peak" on stay at the minimum current for the hold time and then stop. Peak protection stops them at once when the quarter-hour budget no longer covers the minimum current until the quarter-hour ends.
 
 ## Which charge mode applies
 
@@ -30,7 +30,7 @@ Under Optimized and Deadline first, for a managed vehicle whose SOC was reported
 | From the SOC target to the solar max | SolarOnly |
 | At the solar max | Off |
 
-The planner plans only the grid quarter-hours; the table gives the charge mode of every other one. It ranks the solar surplus it expects at the export price and grid quarter-hours at the import price, cheapest first, on the price curves of [ADR 0006](0006-price-curve-from-all-in-entities.md). Among equal prices it takes the latest quarter-hours before the deadline minus the time margin. The expected solar surplus is the solar forecast times the forecast factor (default 100%), less the household baseline, and waiting for it stays within the catch-up rule. The planner re-plans on what was actually charged.
+The planner plans only the grid quarter-hours; the table gives the charge mode of every other one. It ranks all quarter-hours cheapest first: expected solar surplus counts at the export price, grid at the import price, on the price curves of [ADR 0006](0006-price-curve-from-all-in-entities.md). Among equal prices it takes the latest quarter-hours before the deadline minus the time margin. The expected solar surplus is the solar forecast times the forecast factor (default 100%), less the household baseline, and waiting for it stays within the catch-up rule. The planner re-plans on what was actually charged.
 
 | Other case | Behaviour |
 |---|---|
@@ -50,7 +50,8 @@ For a managed vehicle ha-ems writes the car's charge limit, under every profile,
 | Situation | Charge limit |
 |---|---|
 | Below the SOC target | The SOC target |
-| At the SOC target with solar surplus, or SolarOnly picked under Manual | The solar max |
+| At the SOC target with solar surplus under Optimized or Deadline first, or SolarOnly picked under Manual | The solar max |
+| Any other charge mode under Manual | The SOC target |
 | No surplus for a configured time, or sunset | Back to the SOC target |
 
 The charge limit cannot be written when no entity is mapped for it, the write fails, or the read-back does not show it. ha-ems then stops the charger itself at the same SOC, once an SOC is known.
@@ -91,5 +92,5 @@ Every change of charge mode, every raise of the peak limit above the peak target
 - **Deadline first charging at once.** Rejected: Optimized already plans to the deadline, so charging at once would only cost more.
 - **Solar first profile**, which ignores the forecast and bets on sun. Dropped: it only beats Optimized when the forecast is far too low. It replaces "Maximum solar" from issue #5.
 - **A full optimiser now.** Deferred until several flexible assets compete.
-- **A configured grid share.** Rejected: a fixed share refuses charging that is cheaper than the night. The grid share follows from the prices.
+- **A configured grid share.** Rejected: a fixed share refuses charging that is cheaper than the night. The grid share is what the minimum current needs beyond the surplus, and the prices decide whether it is allowed.
 - **Off outside the planned quarter-hours.** Rejected: unexpected surplus would go to the grid.
