@@ -102,6 +102,8 @@ Guard is steps 9 and 10 of the control cycle above. It adds no call, so the diag
 | Quarter-hour budget | ProtectionEngine | An energy: the peak limit times 15 min, minus what the quarter-hour average says was imported so far |
 | Fuse clamp | ProtectionEngine | A current: the fuse rating minus the other current on the phase and the fuse margin |
 
+The limit of step 9 is the lowest of the wanted current, the headroom and the fuse clamp, rounded down to a whole ampere. "Below the minimum current" is judged on that rounded value.
+
 ## Planner triggers
 
 The planner runs on every quarter-hour boundary and on each trigger below. The PlanManager takes triggers within 2 s together: the run starts 2 s after the first.
