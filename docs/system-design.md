@@ -72,7 +72,7 @@ The IDesign decomposition of ha-ems ([ADR 0001](adr/0001-idesign-method.md)). Te
 |---|---|---|
 | Planner result | The charge mode of now, the peak limit, the quarter-hours chosen for the grid, the end of the horizon | PlanManager, at every planner run |
 | Cycle result | The setpoint, the values the facts show, whether charging on surplus can start | ControlManager, step 12 |
-| Cycle state | The charge mode and the simulation setting of the previous cycle, since when the hold time runs, since when ha-ems stopped charging, the readings the average needs | ControlManager, step 12 |
+| Cycle state | The charge mode, the setpoint and the simulation setting of the previous cycle, since when the hold time runs, since when ha-ems stopped charging, the readings the average needs | ControlManager, step 12 |
 
 ### Situations
 
@@ -103,6 +103,10 @@ Guard is steps 9 and 10 of the control cycle above. It adds no call, so the diag
 | Fuse clamp | ProtectionEngine | A current: the fuse rating minus the other current on the phase and the fuse margin |
 
 The limit of step 9 is the lowest of the wanted current, the headroom and the fuse clamp, rounded down to a whole ampere. "Below the minimum current" is judged on that rounded value.
+
+### Step 10: AntiCyclingEngine
+
+Step 10 looks at the setpoint of the previous cycle only: ha-ems charges when it was above zero and has stopped when it was zero. The charger's power plays no part, so a car that has not started drawing yet, or one that stopped by itself, counts as charging.
 
 ## Planner triggers
 
