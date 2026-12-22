@@ -5,7 +5,7 @@ ha-ems applies the fuse clamp and the peak limit in every cycle, but it is not t
 | Layer | Owner | Behaviour |
 |---|---|---|
 | Fuse clamp | ha-ems | Per phase, in every charge mode: the charger gets at most the fuse rating minus the other current on the busiest phase minus a configured margin |
-| Liveness | ha-ems | A fact holds the time of the last completed control cycle, refreshed at a fixed interval well inside the charger's validity time |
+| Liveness | ha-ems | A fact holds the time of the last control cycle in which ha-ems controlled the charger. It is refreshed at a fixed interval well inside the charger's validity time, and stands still during simulation |
 | Heartbeat | HA config | Forwards the setpoint to the charger each time the liveness fact changes |
 | Safe current | Charger | When the setpoint is not renewed within the validity time, the charger falls back to its safe current |
 
@@ -19,7 +19,7 @@ A mapped entity that is unavailable or unknown is stale at once. One that report
 
 | Mapped entity | Fallback |
 |---|---|
-| Meter | Minimum current after 30 s, stop after 5 min (defaults) |
+| Meter | Minimum current once its maximum age passes, stop after 5 min. The maximum age is set per mapped entity (default 90 s for the meter) and should be at least twice the source's reporting interval |
 | Charger | Keep writing the setpoint, expose "charger not responding" |
 | Vehicle SOC | Estimate from the energy the charger delivered. A vehicle with no SOC entity behaves as a guest vehicle |
 | Price | Last week's prices ([ADR 0006](0006-price-curve-from-all-in-entities.md)) |
@@ -27,7 +27,7 @@ A mapped entity that is unavailable or unknown is stale at once. One that report
 
 ## Simulation
 
-ha-ems has a "simulation" switch. While on, ha-ems computes everything and exposes what it would do, but writes no setpoint. It is on at first setup. ha-ems saves its state at every change and restores it after a restart. It is on when nothing can be restored. Simulation can run next to an existing controller, and two controllers never write to the same charger.
+ha-ems has a "simulation" switch. While on, ha-ems computes everything and exposes what it would do, but writes no setpoint. It is on at first setup. ha-ems saves its state at every change and restores it after a restart. It is on when nothing can be restored. Simulation can run next to an existing controller, and two controllers never write to the same charger. Because liveness stands still, turning simulation on stops the heartbeat and the charger falls back to its safe current. While another controller still drives the charger, its heartbeat is not tied to the liveness fact.
 
 ## Why
 

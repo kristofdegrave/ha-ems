@@ -58,7 +58,7 @@ The quarter-hour import the house stays under whenever the **deadline** allows: 
 _Avoid_: effective peak limit, peak cap
 
 **Peak ceiling**:
-The quarter-hour import the **deadline** may never exceed: the configured maximum, or the **month peak** when that is already higher.
+The quarter-hour import the **deadline** may never exceed: the configured maximum, or the **month peak** when that is already higher. **Deadline first** has its own configured maximum.
 
 **Peak limit**:
 The quarter-hour import limit in force: the **peak target**, or a higher value up to the **peak ceiling** when the **deadline** needs it.
@@ -131,7 +131,7 @@ _Avoid_: mode (that is the charge mode)
 The **profile** in which the user chooses the **charge mode**.
 
 **Deadline first**:
-The **profile** that charges to the **SOC target** at once, without waiting for sun or price.
+The **profile** that plans like **Optimized** but puts the **deadline** before cost: a larger **time margin**, no **target margin** and its own **peak ceiling**.
 
 **Optimized**:
 The **profile** that reaches the **SOC target** by the **deadline** at the lowest cost.
@@ -158,7 +158,7 @@ The state of charge of a vehicle, in percent.
 The SOC a managed vehicle must reach by the deadline. A temporary target replaces it until unplug.
 
 **SOC floor**:
-The SOC below which a **managed vehicle** charges at once, whatever the **profile** waits for.
+The SOC below which a **managed vehicle** charges at once under **Optimized** and **Deadline first**.
 
 **Target margin**:
 How far below its **SOC target** a **managed vehicle** may end before the **peak limit** is raised above the **peak target** for it.
@@ -222,7 +222,7 @@ The reason for a change of **charge mode** or an intervention of **peak protecti
 Said of a **mapped entity** whose reading is unavailable, unknown or older than its maximum age.
 
 **Liveness**:
-The **fact** that holds when the **real-time loop** last completed a cycle.
+The **fact** that holds when the **real-time loop** last completed a cycle in which ha-ems controlled the charger. It stands still during **simulation**.
 
 **Simulation**:
 ha-ems computing and exposing what it would do while it writes no **setpoint**.
