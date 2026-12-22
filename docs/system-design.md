@@ -65,8 +65,8 @@ The IDesign decomposition of ha-ems ([ADR 0001](adr/0001-idesign-method.md)). Te
 | 9 | ControlManager | ProtectionEngine | The lowest of the wanted current, the headroom and the fuse clamp. "Must stop" when the quarter-hour budget or the fuse no longer covers the minimum current. On a stale meter the fallback of [ADR 0007](adr/0007-safety-net-outside-ha-ems.md), in every charge mode. Fixed with "respect peak" off skips the headroom and the quarter-hour budget only |
 | 10 | ControlManager | AntiCyclingEngine | Starting and stopping as in [ADR 0008](adr/0008-two-layers-clock-and-triggers.md): the hold time, the cooldown and the start condition. Returns the setpoint, the new cycle state and the decision reason |
 | 11 | ControlManager | ChargerAccess | Writes the setpoint, every cycle, changed or not, with a timeout below the interval. Skipped in simulation |
-| 12 | ControlManager | StateAccess | The new cycle state |
-| 13 | ControlManager | Publisher | The cycle result for the facts. Then liveness on its own, only outside simulation and only when the write of step 11 succeeded, never the same value twice |
+| 12 | ControlManager | StateAccess | The new cycle state and the cycle result |
+| 13 | ControlManager | Publisher | The cycle result for the facts, with whether charging on surplus can start. Then liveness on its own, only outside simulation and only when the write of step 11 succeeded, never the same value twice |
 
 | Kept between cycles | Content | Written by |
 |---|---|---|
@@ -102,6 +102,7 @@ The planner runs on every quarter-hour boundary and on each trigger below. The P
 | The month peak changes | A new highest quarter-hour |
 | A new solar forecast | The forecast source updates |
 | Sunrise or sunset | At sunset the charge limit goes back to the SOC target |
+| Charging on surplus can start, or can no longer | The sun breaks through at 13:02 with the car at its SOC target. The Planner triggers client hears it from the Publisher; the PlanManager reads the cycle result through StateAccess |
 | A wait time ends | The SOC wait time at 13:22 after plug-in at 13:07. After a restart the planner sets the timer again from the charge session |
 | Start or reload of ha-ems | Home Assistant restarts |
 

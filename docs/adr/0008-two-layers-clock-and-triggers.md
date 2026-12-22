@@ -8,6 +8,7 @@
 | What starts a planner run | Every quarter-hour boundary, and each planner trigger: a change the planner result depends on, such as plug-in, a reported SOC, a changed input, a new price, sunset or the end of a wait time. Triggers shortly after each other give one run |
 | Who sets the charge mode | The planner only, in every profile. Under Manual a planner run chooses no quarter-hours and passes on the charge mode the user picked, which is what [ADR 0005](0005-profiles-choose-charge-modes.md) means by "nothing is planned". The real-time loop steers the power within that charge mode and guards the limits |
 | How the planner result reaches the real-time loop | The planner leaves it where the real-time loop reads it at the start of every control cycle. Neither calls the other |
+| How the planner learns what a control cycle saw | The real-time loop publishes its result every control cycle. A change in whether charging on surplus can start is a planner trigger. Again neither calls the other |
 | How a control cycle decides the current | In three steps, each with one task, in this order: |
 
 | Step | Task |
@@ -35,6 +36,7 @@
 - **The planner on quarter-hour boundaries only.** Rejected: a changed input or a reached SOC target would wait up to 15 minutes.
 - **The planner in every control cycle.** Rejected: there is no slow layer left, and a plan recomputed every 10 s can flip between two near-equal quarter-hours.
 - **The planner on a clock of one minute.** Not chosen: quarter-hour boundaries with triggers react at once and run less often.
+- **The planner checks the solar surplus itself on the quarter-hour boundary.** Rejected: when the sun breaks through, up to 15 minutes of surplus goes to the grid before the charge limit moves to the solar max.
 - **The real-time loop chooses the charge mode from the plan and the SOC.** Rejected: the vehicle reports its SOC every few minutes at best, so it gains nothing, and the charge mode would be chosen in two layers.
 - **A message from the planner to the real-time loop.** Rejected: the control cycle would get a second trigger.
 - **One Manager for both layers.** Rejected: planning and steering are two sequences with their own pace.
