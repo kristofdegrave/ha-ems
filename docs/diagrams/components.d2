@@ -44,7 +44,7 @@ util: Utilities {
 }
 
 clients.clock -> managers.control
-clients.triggers -> managers.plan
+clients.triggers -> managers.plan: trigger, no reading
 clients.entities -> managers.plan: changed input
 clients.entities -> util.publisher: subscribes {style.stroke-dash: 3}
 clients.config -> resources.entry: Home Assistant's own path {style.stroke-dash: 3}

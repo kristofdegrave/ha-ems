@@ -75,6 +75,9 @@ The energy the house may still import in the current quarter-hour of the grid op
 **Peak protection**:
 Keeping every quarter-hour within the **peak limit** by steering the **flexible assets**. **Fixed** with **respect peak** off is exempt.
 
+**Charger draw**:
+The power the charger takes now, as ha-ems counts it: never more than the **setpoint** allows.
+
 **Household baseline**:
 The power drawn by everything in the house that is not a **flexible asset**.
 
@@ -165,10 +168,13 @@ The slow layer of ha-ems, which sets the **charge mode** as the active **profile
 One pass of the **planner**, on a quarter-hour boundary or a **planner trigger**.
 
 **Planner trigger**:
-A change the **charge mode** depends on, such as plug-in, a reported **SOC** or a changed **input**, which starts a **planner run** at once.
+A change the **planner result** depends on, such as plug-in, a reported **SOC** or a changed **input**, which starts a **planner run** without waiting for the quarter-hour boundary.
 
 **Planner result**:
-What a **planner run** hands to the **real-time loop**: the **charge mode** of now, the **peak limit** and the quarter-hours chosen for the grid.
+What a **planner run** hands to the **real-time loop**: the **charge mode** of now, the **peak limit**, the quarter-hours chosen for the grid and the end of the **horizon**.
+
+**Cycle state**:
+What the **real-time loop** remembers from one **control cycle** to the next, such as since when the **hold time** runs. It starts empty at every start of ha-ems.
 
 **Real-time loop**:
 The fast layer of ha-ems, which runs the chosen **charge mode** and applies **peak protection** and the **fuse clamp** in every **control cycle**.

@@ -5,21 +5,21 @@
 | Question | Decision |
 |---|---|
 | What starts a control cycle | A fixed clock, and nothing else. The interval is configured (default 10 s, minimum 1 s) and stays well below the charger's validity time ([ADR 0007](0007-safety-net-outside-ha-ems.md)). A cycle reads the latest readings |
-| What starts a planner run | Every quarter-hour boundary, and each planner trigger: a change the charge mode depends on, such as plug-in, a reported SOC, a changed input, a new price, sunset or the end of a wait time |
-| Who sets the charge mode | The planner only, in every profile. Under Manual it passes on the charge mode the user picked. The real-time loop steers the power within that charge mode and guards the limits |
+| What starts a planner run | Every quarter-hour boundary, and each planner trigger: a change the planner result depends on, such as plug-in, a reported SOC, a changed input, a new price, sunset or the end of a wait time. Triggers shortly after each other give one run |
+| Who sets the charge mode | The planner only, in every profile. Under Manual a planner run chooses no quarter-hours and passes on the charge mode the user picked, which is what [ADR 0005](0005-profiles-choose-charge-modes.md) means by "nothing is planned". The real-time loop steers the power within that charge mode and guards the limits |
 | How the planner result reaches the real-time loop | The planner leaves it where the real-time loop reads it at the start of every control cycle. Neither calls the other |
 | How a control cycle decides the current | In three steps, each with one task, in this order: |
 
 | Step | Task |
 |---|---|
 | Want | The current the charge mode wants, without limits or timers |
-| Limit | The lowest of that current, the headroom and the fuse clamp. "Must stop" when the quarter-hour budget or the fuse no longer covers the minimum current, or the meter is stale |
-| Start and stop | Below the minimum current: hold the minimum current for the hold time, or stop on "must stop". Applies the cooldown and the start condition. Gives the decision reason |
+| Limit | The lowest of that current, the headroom and the fuse clamp. "Must stop" when the quarter-hour budget or the fuse no longer covers the minimum current. On a stale meter the fallback of ADR 0007 |
+| Start and stop | A car that charges and falls below the minimum current holds the minimum current for the hold time and then stops. It stops at once on "must stop". After a stop the cooldown applies. Gives the decision reason |
 
 ## Why
 
-- **One trigger per layer:** a silent meter cannot stop a clocked control cycle, so the stale rule of ADR 0007 keeps working.
-- **A change works at once:** a planner trigger starts a run when the user or the car changes something. The quarter-hour boundary catches a trigger that is missing.
+- **A clock nothing can stop:** a silent meter cannot stop a clocked control cycle, so the stale rule of ADR 0007 keeps working.
+- **A change works within seconds:** a planner trigger starts a run when the user or the car changes something. The quarter-hour boundary catches a trigger that is missing.
 - **One place per decision:** the charge mode is chosen in the planner only, and starting and stopping in the last step only, so the cooldown and the decision reason follow every stop.
 - **Small charge modes:** without limits and timers, Fixed is one number.
 
@@ -28,6 +28,7 @@
 - A new charge mode takes effect in the next control cycle, at most one interval later.
 - A change that is not a planner trigger waits for the quarter-hour boundary. A new wait time needs a trigger for its end.
 - [ADR 0001](0001-idesign-method.md) allows a Manager to call another only through a queue. This design needs no such call.
+- The start condition is the "must stop" of the Limit step: a stopped charger does not start while it holds.
 
 ## Considered options
 
