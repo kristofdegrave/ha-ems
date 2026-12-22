@@ -1,6 +1,6 @@
 # Planner and real-time loop: profiles choose charge modes
 
-ha-ems decides in two parts, so that a charge mode says how to charge and a profile says when. The planner sets the charge mode per quarter-hour as the active profile directs; under Manual the user sets it. The real-time loop runs that mode and guards the limits: the fuse clamp always, peak protection except in Fixed with respect peak off.
+ha-ems decides in two parts, so that a charge mode says how to charge and a profile says when. The planner sets the charge mode per quarter-hour as the active profile directs; under Manual the user sets it. The real-time loop runs that charge mode and guards the limits: the fuse clamp always, peak protection except in Fixed with respect peak off.
 
 ## Charge modes
 
@@ -14,7 +14,9 @@ A charge mode behaves the same under every profile.
 | **CapTar** | Charges as fast as the headroom allows |
 | **Off** | Does not charge |
 
-When the headroom is below the minimum current, CapTar and Fixed with "respect peak" on stay at the minimum current for the hold time and then stop. Peak protection may stop them at once.
+Defaults: hold time 5 min, cooldown 2 min.
+
+When the headroom is below the minimum current, CapTar and Fixed with "respect peak" on stay at the minimum current for the hold time and then stop. Peak protection stops them at once when the quarter-hour budget no longer covers the minimum current.
 
 ## Which charge mode applies
 
@@ -28,13 +30,13 @@ Under Optimized and Deadline first, for a managed vehicle whose SOC was reported
 | From the SOC target to the solar max | SolarOnly |
 | At the solar max | Off |
 
-The planner plans only the grid quarter-hours; the table gives the charge mode of every other one. It ranks forecast surplus at the export price and grid quarter-hours at the import price, cheapest first, on the price curves of [ADR 0006](0006-price-curve-from-all-in-entities.md). Among equal prices it takes the latest quarter-hours before the deadline minus the time margin. Forecast surplus is the solar forecast times the forecast factor (default 100%), and waiting for it stays within the catch-up rule. The planner re-plans on what was actually charged.
+The planner plans only the grid quarter-hours; the table gives the charge mode of every other one. It ranks the solar surplus it expects at the export price and grid quarter-hours at the import price, cheapest first, on the price curves of [ADR 0006](0006-price-curve-from-all-in-entities.md). Among equal prices it takes the latest quarter-hours before the deadline minus the time margin. The expected solar surplus is the solar forecast times the forecast factor (default 100%), less the household baseline, and waiting for it stays within the catch-up rule. The planner re-plans on what was actually charged.
 
 | Other case | Behaviour |
 |---|---|
 | Manual | The charge mode the user picked holds and nothing is planned. For a managed vehicle ha-ems still writes the car's charge limit to the SOC target, and stops the charger itself at the SOC target when that limit cannot be written (issue #5, V1 and V5). The peak limit stays at the peak target |
-| Guest vehicle, in any profile | ha-ems knows no SOC and no charge limit. The car decides when charging stops |
-| No SOC entity | Under Optimized and Deadline first the vehicle charges in the configured guest mode (default CapTar) until the car stops. The peak limit is never raised for it |
+| Guest vehicle | Under Optimized and Deadline first it charges in the configured guest mode (default CapTar), under Manual in the charge mode the user picked. ha-ems knows no SOC and no charge limit, so the car decides when charging stops. The peak limit is never raised for it |
+| Managed vehicle with no SOC entity | As a guest vehicle, at once and without the SOC wait time |
 | No SOC reported yet since plug-in | Off for the SOC wait time (default 15 min), then the guest mode until an SOC is reported. A value from before plug-in does not count. ha-ems keeps across a restart that an SOC was reported |
 | The SOC goes unavailable after it was reported | The SOC is estimated ([ADR 0007](0007-safety-net-outside-ha-ems.md)) and the vehicle stays planned |
 
@@ -52,17 +54,17 @@ Optimized and Deadline first are one planner with two sets of settings.
 
 Manual is the third profile. A fourth, Battery first, comes with the home battery.
 
-## Deadline, defaults and decision reason
+## Deadline
 
-The deadline is the next departure time, from a departure time per weekday. With a "home until" date it is the first departure time after that day. A weekday without a departure time is skipped. A mapped entity can override the deadline later.
+The deadline is the next departure time, from a departure time per weekday. With a "home until" date it is the first departure time after that day. A weekday without a departure time is skipped. Dates and departure times are in Home Assistant's time zone. A mapped entity can override the deadline in a later version.
 
-Defaults carried over from the review in issue #5: hold time 5 min, cooldown 2 min.
+## Decision reason
 
-Every change of charge mode, and every start of an intervention by peak protection or the fuse clamp, exposes its decision reason as a fact: a short reason code as the state, the values it rests on as attributes.
+Every change of charge mode, every raise of the peak limit above the peak target, and every start of an intervention by peak protection or the fuse clamp exposes its decision reason as a fact: a short reason code as the state, the values it rests on as attributes.
 
 ## Why
 
-- **One place per concern:** a mode says how to charge, a profile says when. A new strategy is a new profile and touches no mode.
+- **One place per concern:** a new strategy is a new profile and touches no charge mode.
 - **Profiles as settings:** the planner has no rule per profile. A new planning profile is a new column in the table.
 - **Sun needs no plan:** Solar and SolarOnly take surplus whenever it is there, so the planner only decides when to use the grid.
 - **Simple planner:** with one flexible asset, cheapest-first gives the same answer as an optimiser. The planner is one Engine, so an LP or MPC optimiser can replace it when the home battery arrives.
@@ -70,7 +72,7 @@ Every change of charge mode, and every start of an intervention by peak protecti
 
 ## Considered options
 
-- **Three modes (Automatic, Charge now, Off)** with the solar logic hidden in the planner. Rejected: a mode would no longer have one clear behaviour.
+- **Three charge modes (Automatic, Charge now, Off)** with the solar logic hidden in the planner. Rejected: a charge mode would no longer have one clear behaviour.
 - **Deadline first charging at once.** Rejected: Optimized already plans to the deadline, so charging at once would only cost more.
 - **Solar first profile**, which ignores the forecast and bets on sun. Dropped: it only beats Optimized when the forecast is far too low. It replaces "Maximum solar" from issue #5.
 - **A full optimiser now.** Deferred until several flexible assets compete.

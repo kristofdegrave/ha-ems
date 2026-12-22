@@ -16,9 +16,9 @@ When the SOC target cannot be reached under the peak target, the planner acts in
 
 1. Use every quarter-hour under the peak target up to the deadline minus the time margin, including the expensive ones.
 2. Optimized only: use the time margin as well.
-3. Raise the peak limit above the peak target to the lowest value that suffices, never above the peak ceiling, and only to reach the SOC target minus the **target margin** of the vehicle (default 5 percentage points of SOC). Deadline first applies no target margin.
+3. Raise the peak limit above the peak target to the lowest value that suffices, never above the peak ceiling. Optimized raises it only to reach the SOC target minus the **target margin** of the vehicle (default 5 percentage points of SOC). Deadline first raises it for the full SOC target.
 
-Two facts report the outcome, whenever a deadline and an SOC exist; otherwise they are unknown. The expected SOC at the deadline is a number. "Deadline unreachable" is on when, even at the peak ceiling of the profile, the car ends below what the profile aims for: the SOC target minus the target margin in Optimized, the SOC target in Deadline first. The expected ready time from issue #5 stays next to them.
+Two facts report the outcome under Optimized and Deadline first, whenever a deadline and an SOC exist; otherwise they are unknown. The expected SOC at the deadline is a number. "Deadline unreachable" is on when, even at the peak ceiling of the profile, the car ends below what the profile aims for: the SOC target minus the target margin in Optimized, the SOC target in Deadline first. The expected ready time is exposed next to them.
 
 A cheap price never lifts the peak limit above the peak target.
 

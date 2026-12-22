@@ -92,7 +92,10 @@ A device whose power ha-ems steers, such as the charger or the home battery.
 _Avoid_: load, consumer
 
 **Managed vehicle**:
-A vehicle configured in ha-ems with its own state of charge, charge limit and location.
+A vehicle configured in ha-ems with its own location and, where the car provides them, **SOC** and **charge limit**.
+
+**Charge limit**:
+The **SOC** at which the car itself stops charging.
 
 **Guest vehicle**:
 A vehicle at the charger that is not a managed vehicle. It has no SOC target, solar max or deadline.
@@ -140,7 +143,7 @@ _Avoid_: mode (that is the charge mode)
 The **profile** in which the user chooses the **charge mode**.
 
 **Deadline first**:
-The **profile** that plans like **Optimized** but puts the **deadline** before cost: its own **time margin**, which it never uses up, no **target margin** and its own **peak ceiling**.
+The **profile** that plans like **Optimized** but puts the **deadline** before cost.
 
 **Optimized**:
 The **profile** that reaches the **SOC target** by the **deadline** at the lowest cost.
@@ -156,7 +159,7 @@ The rule that waiting for sun is allowed only while the grid can still deliver t
 The slow layer of ha-ems, which sets the **charge mode** per quarter-hour over the **horizon** as the active **profile** directs, by planning the quarter-hours that charge from the grid.
 
 **Real-time loop**:
-The fast layer of ha-ems, which runs the chosen **charge mode** and applies **peak protection** and the **fuse clamp** in every cycle.
+The fast layer of ha-ems, which runs the chosen **charge mode** and applies **peak protection** and the **fuse clamp** in every control cycle.
 
 ## Charging goals
 
@@ -176,7 +179,7 @@ How far below its **SOC target**, in percentage points of **SOC**, a **managed v
 The SOC above the SOC target up to which a vehicle charges from solar surplus only.
 
 **Deadline**:
-The next future departure of the vehicle at the charger, or the first one after its "home until" date.
+The next future departure of the **vehicle at charger**, or the first one after its "home until" date.
 _Avoid_: departure time (that is the input the deadline comes from)
 
 **Required power**:
@@ -186,7 +189,7 @@ The power needed to reach the SOC target by the deadline, counting charging loss
 The time before the **deadline** by which charging aims to be finished. **Optimized** and **Deadline first** each have their own.
 
 **Horizon**:
-The period from now until the deadline, or 24 h ahead without one.
+The period from now until the **deadline**, or 24 h ahead without one.
 
 **Solar reserve**:
 The part of the **SOC target** left for expected solar to fill within the **horizon**, instead of charging it from the grid.
@@ -197,7 +200,10 @@ The part of the **SOC target** left for expected solar to fill within the **hori
 Limiting how often charging starts and stops, as opposed to how often the current changes.
 
 **Hold time**:
-How long charging stays at minimum current after the solar surplus or the **headroom** drops below it, before it stops.
+How long charging stays at the **minimum current** after the **solar surplus** or the **headroom** drops below it, before it stops.
+
+**Minimum current**:
+The lowest current at which the charger can charge.
 
 **Cooldown**:
 The minimum time after ha-ems stops charging before it may start again.
@@ -226,6 +232,9 @@ The applied value a device reports after a setpoint, confirming it landed.
 
 **Expected SOC**:
 The **SOC** ha-ems expects the **vehicle at charger** to have at the **deadline**, exposed as a **fact**.
+
+**Expected ready time**:
+The time at which ha-ems expects the **vehicle at charger** to reach its **SOC target**, exposed as a **fact**.
 
 **Deadline unreachable**:
 The **fact** that is on when the **expected SOC** stays below what the active **profile** aims for, even at its **peak ceiling**.
