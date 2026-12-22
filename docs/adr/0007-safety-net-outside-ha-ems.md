@@ -1,0 +1,39 @@
+# Safety net: ha-ems guards, the charger falls back
+
+ha-ems applies the fuse clamp and the peak limits in every cycle, but it is not the last line of defence. It reacts in seconds and can hang or restart. The fallback lives in the charger, and ha-ems exposes the fact that lets it trigger.
+
+| Layer | Owner | Behaviour |
+|---|---|---|
+| Fuse clamp | ha-ems | Per phase, in every charge mode: the charger gets at most the fuse rating minus the other load on the busiest phase minus a margin |
+| Liveness | ha-ems | A fact holds the time of the last completed control cycle |
+| Heartbeat | HA config | Forwards the setpoint to the charger only while the liveness fact is fresh |
+| Safe current | Charger | When the setpoint is not renewed within the validity time, the charger falls back to its safe current |
+
+The Alfen documents this fallback: validity time 60 s by default, safe current set in the ACE Service Installer, both read-only over Modbus ("Configuration Guide, Modbus for ACE", v1.0, 05/2025).
+
+## Stale inputs
+
+Every input has a maximum age. Past it, ha-ems falls back to the cautious side and exposes the fallback as a fact.
+
+| Input | Fallback |
+|---|---|
+| Meter | Minimum current after 30 s, stop after 5 min |
+| Charger | Keep writing the setpoint, expose "charger not responding" |
+| Vehicle SOC | Estimate from the energy the charger delivered |
+| Price | Last week's pattern ([ADR 0006](0006-price-curve-from-all-in-entities.md)) |
+| Solar forecast | Zero sun |
+
+## Control switch
+
+ha-ems has a "control active" switch that starts off. While off, ha-ems computes everything and exposes what it would do, but writes no setpoint. It allows a shadow run next to an existing controller, and two controllers never write to the same charger.
+
+## Why
+
+- **A heartbeat that resends the last value hides a hung controller.** Tying it to the liveness fact makes the charger's own timer catch both a dead HA and a hung ha-ems.
+- **Boundary:** the heartbeat and the safe current are device specifics ([ADR 0002](0002-system-boundary.md)).
+- **A short meter gap must not stop charging:** some cars refuse to resume after repeated stops.
+
+## Considered options
+
+- **ha-ems as the only protection.** Rejected: nothing watches the fuse while HA is down.
+- **Heartbeat inside ha-ems.** Rejected: it is device code.

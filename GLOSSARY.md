@@ -11,14 +11,29 @@ _Avoid_: excess
 **Solar forecast**:
 The expected solar production for the coming hours and days.
 
-**Grid share**:
-How much of a flexible asset's power may come from the grid while it follows the solar surplus.
+**Forecast factor**:
+The share of the **solar forecast** the planner counts on.
 
-**Charge mode**:
-How the charger follows the energy sources: Solar (some grid share), SolarOnly (no grid share), a fixed current, or off.
+**Grid share**:
+The part of a flexible asset's power that comes from the grid while it follows the **solar surplus**. It follows from the prices and is not an input.
 
 **Tariff**:
 The price of grid energy at a given time, import or export.
+
+**Import price**:
+The all-in price of a kWh taken from the grid, taxes and grid fees included.
+
+**Export price**:
+The all-in price paid for a kWh sent to the grid. It is also what charging from **solar surplus** costs.
+
+**Price curve**:
+The **import price** or **export price** per quarter-hour over the **horizon**.
+
+**Blended price**:
+The price per kWh of charging on **solar surplus** topped up from the grid, weighted by the **grid share**.
+
+**Charging reimbursement**:
+An amount a **managed vehicle** earns per kWh charged, whatever the source.
 
 **Home battery**:
 The stationary battery that stores and releases energy for the house.
@@ -28,21 +43,30 @@ The stationary battery that stores and releases energy for the house.
 **Month peak**:
 The highest quarter-hour average import of the current month.
 
-**Effective peak limit**:
-The quarter-hour import the house stays under: the month peak, raised to a floor and capped at a configured maximum.
-_Avoid_: peak cap
+**Peak floor**:
+The lowest **peak target**, at least the 2.5 kW the grid operator always bills.
+
+**Peak target**:
+The quarter-hour import the house stays under whenever the **deadline** allows: the **month peak**, at least the **peak floor**.
+_Avoid_: effective peak limit, peak cap
+
+**Peak ceiling**:
+The quarter-hour import the **deadline** may never exceed: the configured maximum, or the **month peak** when that is already higher.
+
+**Safety margin**:
+The power kept free under the peak limit to absorb sudden household load.
 
 **Quarter-hour budget**:
-The energy the house may still import in the current quarter-hour of the grid operator without exceeding the effective peak limit.
+The energy the house may still import in the current quarter-hour of the grid operator without exceeding the peak limit in force: the **peak target**, or a higher limit up to the **peak ceiling** when the **deadline** needs it.
 
 **Peak protection**:
-Keeping every quarter-hour within the effective peak limit by steering the flexible assets.
+Keeping every quarter-hour within the peak limit in force by steering the flexible assets.
 
 **Household baseline**:
 The power drawn by everything in the house that is not a flexible asset.
 
 **Headroom**:
-The power left for the flexible assets: the effective peak limit minus the safety margin and the household baseline. One value for the whole house.
+The power left for the flexible assets: the peak limit in force minus the **safety margin** and the **household baseline**. One value for the whole house.
 
 **Fuse clamp**:
 The hard, instantaneous limit on the grid connection current, above every profile.
@@ -66,17 +90,53 @@ The vehicle currently plugged into the charger: a managed vehicle or a guest veh
 **Charge session**:
 One EV charging run, from plug-in to unplug.
 
-## Charging goals
+## Charge modes and profiles
+
+**Charge mode**:
+One bounded way of charging: **Solar**, **SolarOnly**, **Fixed**, **CapTar** or **Off**. It behaves the same under every **profile**.
+
+**Solar**:
+The charge mode that follows the **solar surplus** and tops up from the grid while the **blended price** beats the cheapest grid slot still to come.
+
+**SolarOnly**:
+The charge mode that follows the **solar surplus** with no **grid share**.
+
+**Fixed**:
+The charge mode that charges at a current the user sets, with or without respecting the **peak target**.
+
+**CapTar**:
+The charge mode that charges as fast as the **peak target** allows.
+
+**Off**:
+The charge mode that does not charge.
 
 **Profile**:
-A named strategy that sets the priority order between goals and between flexible assets.
+A named strategy that sets the priority order between goals and between flexible assets, and so chooses the **charge mode**: **Manual**, **Deadline first** or **Optimized**.
 _Avoid_: mode (that is the charge mode)
+
+**Manual**:
+The profile in which the user chooses the **charge mode**.
+
+**Deadline first**:
+The profile that charges to the **SOC target** at once, without waiting for sun or price.
+
+**Optimized**:
+The profile that reaches the **SOC target** by the **deadline** at the lowest cost.
+_Avoid_: Cheapest
+
+## Charging goals
 
 **SOC**:
 The state of charge of a vehicle, in percent.
 
 **SOC target**:
 The SOC a managed vehicle must reach by the deadline. A temporary target replaces it until unplug.
+
+**SOC floor**:
+The SOC below which a managed vehicle charges at once, whatever the **profile** waits for.
+
+**Target margin**:
+How far below the **SOC target** a vehicle may end before the **peak target** is raised for it.
 
 **Solar max**:
 The SOC above the SOC target up to which a vehicle charges from solar surplus only.
@@ -129,6 +189,12 @@ _Avoid_: command
 
 **Read-back**:
 The applied value a device reports after a setpoint, confirming it landed.
+
+**Decision record**:
+The reason for a change of **charge mode** or an intervention of **peak protection** or the **fuse clamp**, with the values it rests on, exposed as a **fact**.
+
+**Shadow run**:
+ha-ems computing and exposing what it would do while it writes no **setpoint**.
 
 **Blueprint**:
 An optional HA automation template, shipped with ha-ems, that turns facts into notifications or prompts.
