@@ -108,6 +108,8 @@ The limit of step 9 is the lowest of the wanted current, the headroom and the fu
 
 Step 10 looks at the setpoint of the previous cycle only: ha-ems charges when it was above zero and has stopped when it was zero. The charger's power plays no part, so a car that has not started drawing yet, or one that stopped by itself, counts as charging.
 
+Every change of the setpoint from above zero to zero starts the cooldown, whatever caused it. With no car plugged in the setpoint is zero and the cycle state starts empty, so neither a hold time nor a cooldown carries over to the next car. A plug state that is unavailable or unknown is not an unplug.
+
 ## Planner triggers
 
 The planner runs on every quarter-hour boundary and on each trigger below. The PlanManager takes triggers within 2 s together: the run starts 2 s after the first.
@@ -134,7 +136,7 @@ Detail below the level of an ADR.
 |---|---|
 | A setpoint has landed when the read-back equals a value ChargerAccess wrote within the landing time, within 0.5 A. The landing time is configured with the charger (default 30 s; as guidance, at least twice the reporting interval of the read-back). Otherwise the fact "charger not responding" is on, also when the read-back is stale. It goes off when the read-back matches again, and it is unknown while nothing was written | The charger entity is polled, so the read-back lags a cycle or two. In simulation or after a start there is nothing to compare. It also works while the setpoint changes every cycle |
 | A write succeeded when the call gave no error within its timeout and the setpoint entity shows the written value when the call returns. Liveness moves only then | Home Assistant gives no error for a missing or unavailable entity. Liveness must not move with nothing written, or the charger never falls back |
-| The cycle state starts empty at a start, at a reload and when simulation is turned on or off. Nothing of it is saved | A pause in simulation is not a stop ([ADR 0007](adr/0007-safety-net-outside-ha-ems.md)), and with a safe current above zero the charger has already undone a stop from before a restart. With a safe current of zero the car can start once sooner than the cooldown allows |
+| The cycle state starts empty at a start, at a reload, when simulation is turned on or off and while no car is plugged in. Nothing of it is saved | A pause in simulation is not a stop ([ADR 0007](adr/0007-safety-net-outside-ha-ems.md)), and with a safe current above zero the charger has already undone a stop from before a restart. With a safe current of zero the car can start once sooner than the cooldown allows |
 | After a start or a reload ha-ems waits until Home Assistant has started. The planner then runs once, and only after that the setup of ha-ems starts the control clock. The planner result is not saved | The control cycle never steers on an old planner result. A mapped entity that is still missing then is stale |
 | Every charge mode rounds the wanted current down to a whole ampere | Above the minimum current nothing comes from the grid, as [ADR 0005](adr/0005-profiles-choose-charge-modes.md) says of Solar: "to the minimum current, never further". It replaces the earlier rule that Solar rounds up |
 | ha-ems does not recognise a car that stops by itself. It keeps writing the setpoint of the charge mode | The setpoint stays within the headroom and the fuse clamp, so a car that draws again fits. It replaces the earlier rule that ha-ems does not raise the current for such a car |
