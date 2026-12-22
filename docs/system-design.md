@@ -119,6 +119,7 @@ Detail below the level of an ADR.
 | After a start or a reload ha-ems waits until Home Assistant has started. The planner then runs once, and only after that the setup of ha-ems starts the control clock. The planner result is not saved | The control cycle never steers on an old planner result. A mapped entity that is still missing then is stale |
 | Every charge mode rounds the wanted current down to a whole ampere | Above the minimum current nothing comes from the grid, as [ADR 0005](adr/0005-profiles-choose-charge-modes.md) says of Solar: "to the minimum current, never further". It replaces the earlier rule that Solar rounds up |
 | ha-ems does not recognise a car that stops by itself. It keeps writing the setpoint of the charge mode | The setpoint stays within the headroom and the fuse clamp, so a car that draws again fits. It replaces the earlier rule that ha-ems does not raise the current for such a car |
+| The fuse margin is a setting in amperes, default 4 A. It covers the meter's error and what switches on between two control cycles. A larger jump can put the house above the fuse rating for at most one control cycle | A margin as large as the largest appliance would cost kilowatts of charging every night, and a breaker carries a short overshoot. 4 A instead of the 2 A of smart-charging: with the peak limit in force the house rarely comes that close to the fuse, so the extra margin costs little |
 | The interval of the control cycle is a setting | It is a control interval tied to the charger's validity time, not the polling of a device |
 | Liveness is recorded | At 10 s it writes 8,640 recorder rows a day. An integration cannot keep its own state out of the recorder, so the user documentation gives the exclusion. Values that change every cycle are not recorded as attributes |
 
@@ -137,4 +138,3 @@ Detail below the level of an ADR.
 | The sensor for the quarter-hour average and the meter's reporting rate | Guard |
 | Maximum age of the month peak | Guard |
 | `force_update` for discovered MQTT sensors | Guard |
-| Default of the fuse margin | Guard |
