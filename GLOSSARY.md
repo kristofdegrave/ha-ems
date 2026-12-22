@@ -5,7 +5,7 @@ The shared language of ha-ems. One entry per term; edit via the `domain-modeling
 ## Energy
 
 **Solar surplus**:
-The power the **flexible assets** could use without importing: what they draw now plus what the house sends to the grid. One value for the whole house.
+The power the **flexible assets** could use without importing: what they draw now plus what the house sends to the grid, less what it takes from the grid. One value for the whole house.
 _Avoid_: excess
 
 **Solar forecast**:
@@ -213,7 +213,7 @@ The part of the **SOC target** left for the **expected solar surplus** to fill w
 Limiting how often charging starts and stops, as opposed to how often the current changes.
 
 **Hold time**:
-How long charging stays at the **minimum current** before it stops, once the **solar surplus** it was charging on no longer covers the minimum current and no grid top-up pays, or the **headroom** drops below it.
+How long charging stays at the **minimum current** before it stops, once **Solar** or **SolarOnly** may no longer charge on the **solar surplus** of that moment, or the **headroom** drops below the minimum current.
 
 **Minimum current**:
 The lowest current at which the charger can charge.

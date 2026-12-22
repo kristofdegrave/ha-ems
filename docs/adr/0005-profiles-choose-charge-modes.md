@@ -8,13 +8,13 @@ A charge mode behaves the same under every profile.
 
 | Charge mode | Rule |
 |---|---|
-| **Solar** | Follows the solar surplus. When the surplus is below the minimum current, it tops up from the grid to the minimum current, never further, while the blended price is below the lowest import price still to come within the horizon. It never starts without surplus. When the surplus is below the minimum current and the top-up does not pay, the hold time applies and then it stops |
-| **SolarOnly** | Follows the solar surplus with no grid top-up. When the surplus falls below the minimum current, the hold time applies and then it stops |
+| **Solar** | Follows the solar surplus. With surplus below the minimum current it tops up from the grid to the minimum current, never further, and only while the blended price is below the lowest import price still to come within the horizon. With no surplus at all it does not charge |
+| **SolarOnly** | Follows the solar surplus with no grid top-up. With surplus below the minimum current it does not charge |
 | **Fixed** | Charges at the current the user sets. "Respect peak" on: limited to the headroom. Off: only the fuse clamp applies |
 | **CapTar** | Charges as fast as the headroom allows |
 | **Off** | Does not charge |
 
-The hold time bridges a dip while a car charges on surplus. A car handed from another charge mode to Solar or SolarOnly without surplus stops at once.
+The hold time bridges a dip: a car that charges in Solar or SolarOnly and may no longer do so by the rule above stays at the minimum current for the hold time and then stops. A car handed over from another charge mode goes on only if the rule lets it charge at that moment; otherwise it stops at once.
 
 Defaults: hold time 5 min, cooldown 2 min.
 
@@ -68,7 +68,7 @@ Under Optimized and Deadline first, for a managed vehicle whose SOC was reported
 | Guest vehicle | Under Optimized and Deadline first it charges in the configured guest mode (default CapTar), under Manual in the charge mode the user picked. ha-ems knows no SOC and no charge limit, so the car decides when charging stops. The peak limit is never raised for it |
 | Managed vehicle with no SOC entity | The guest mode at once, without the SOC wait time. The peak limit is never raised for it |
 | Managed vehicle, no SOC reported yet since plug-in | Under Optimized and Deadline first: Off for the SOC wait time (default 15 min), then the guest mode until an SOC is reported, and the peak limit is never raised meanwhile |
-| Managed vehicle with no departure time on any weekday | There is no deadline. The planner looks 24 h ahead, counts the expected solar surplus first, and takes from the grid only what is then missing to the SOC target. The catch-up rule has nothing to guard, and the peak limit is never raised |
+| Managed vehicle with no departure time on any weekday | There is no deadline. The planner looks 24 h ahead and ranks as usual, so the expected solar surplus comes before the grid, and it takes from the grid only what is then missing to the SOC target. The catch-up rule has nothing to guard, and the peak limit is never raised |
 | The SOC goes unavailable after it was reported | The SOC is estimated ([ADR 0007](0007-safety-net-outside-ha-ems.md)) and the vehicle stays planned |
 
 The SOC wait time can be switched off per vehicle, for a source that does not report an unchanged value: the value shown at plug-in then counts. What ha-ems knows of the charge session survives a restart.
@@ -79,9 +79,9 @@ For a managed vehicle ha-ems writes the car's charge limit, under every profile 
 
 | Situation | Charge limit |
 |---|---|
-| Below the SOC target | The SOC target |
+| Below the SOC target, or at it while charging on surplus cannot start | The SOC target |
 | At the SOC target, from the moment charging on surplus can start: under Optimized and Deadline first, or with SolarOnly picked under Manual | The solar max |
-| That charging has been stopped for a configured time (default 15 min), or sunset | Back to the SOC target, until charging on surplus can start again |
+| Charging on surplus has then been stopped for a configured time (default 15 min), or sunset | Back to the SOC target, until charging on surplus can start again |
 | Any other charge mode under Manual | The SOC target |
 | No SOC reported in this charge session | The SOC target, never the solar max |
 
