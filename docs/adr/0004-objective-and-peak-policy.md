@@ -1,6 +1,6 @@
 # Objective: lowest cost, with the month peak as a price
 
-ha-ems minimises the energy cost of the house. Two limits are hard. Everything else, the month peak included, is a cost that the deadline may spend.
+ha-ems minimises the energy cost of the house. Two limits are hard for the planner. Everything else, the month peak included, is a cost that the deadline may spend.
 
 | Limit | Value | Who may exceed it |
 |---|---|---|
@@ -15,7 +15,7 @@ The safety margin (default 250 W) is kept free under the peak limit.
 When the SOC target cannot be reached under the peak target, the planner acts in this order:
 
 1. Use all remaining time under the peak target, including the expensive quarter-hours.
-2. Raise the peak limit above the peak target as little as needed, never above the peak ceiling, and only to reach the SOC target minus the **target margin** (default 5%).
+2. Raise the peak limit above the peak target as little as needed, never above the peak ceiling, and only to reach the SOC target minus the **target margin** of the vehicle (default 5%).
 3. If that is still not enough, expose the shortfall as a fact.
 
 A cheap price never lifts the peak limit above the peak target.
@@ -25,7 +25,7 @@ A cheap price never lifts the peak limit above the peak target.
 - **Cost:** one extra kW in one month costs about 4.81 EUR (VREG average for 2027, spread over 12 bills). An expensive quarter-hour costs cents per kWh, so time is spent before peak.
 - **Cheap hours don't pay:** moving 0.5 kWh into a negative-price hour saves about 0.18 EUR and costs 2.40 EUR of peak. Break-even needs a forecast of the rest of the month.
 - **Peak floor:** a house that reaches 3.5 kW every month by cooking gains nothing from charging under 2.5 kW in the first days.
-- **Charging reimbursement:** it lowers every source by the same amount, so it changes no decision. It only feeds the cost facts.
+- **Charging reimbursement:** an optional mapped entity per managed vehicle gives the amount per kWh. It lowers every source by the same amount, so it changes no decision. It only feeds the cost facts.
 
 ## Considered options
 

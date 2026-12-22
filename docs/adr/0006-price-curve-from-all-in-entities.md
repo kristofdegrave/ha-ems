@@ -7,7 +7,9 @@ The planner works on two price curves, import and export, with one price per qua
 | Now | The mapped import and export price entities, including taxes and grid fees |
 | Later, when a price outlook is mapped (dynamic contract, not in the first version) | The price outlook, as far as it reaches |
 | Later, otherwise | The price of the same quarter-hour one week earlier, from the prices ha-ems stored itself over the last 7 days |
-| Nothing stored for that quarter-hour | The price of now, and a fact says the pattern is missing |
+| Nothing stored for that quarter-hour | The price of now, and a fact says last week's prices are missing |
+
+The planner re-plans when real prices replace an estimate. The deadline stays the safety net.
 
 Solar surplus is priced at the export price, because charging from it gives up that income. Grid energy is priced at the import price. One cheapest-first rule then covers both sources, negative prices included.
 
@@ -22,11 +24,11 @@ Solar surplus is priced at the export price, because charging from it gives up t
 - A price outlook must be all-in too. Comparing a wholesale outlook with an all-in price of now misleads the planner.
 - A public holiday billed as weekend is estimated wrong.
 - Translating a source into the curve stays in ResourceAccess.
-- The first week after setup has no pattern, so the planner charges on the price of now.
+- ha-ems keeps data of its own: the stored week survives a restart and a reload, and is deleted with the config entry.
 
 ## Considered options
 
 - **Contract, windows and an all-in formula in ha-ems** (the earlier decision in issue #5). Dropped: the tariff would live in two places and every supplier formula would be ha-ems code.
 - **Time windows configured in ha-ems as the fallback.** Rejected for the same duplication.
-- **Last week's prices from the HA recorder.** Rejected: states are purged after 10 days by default, an excluded entity has no history, and long-term statistics are hourly. A shorter purge window would silently remove the pattern.
+- **Last week's prices from the HA recorder.** Rejected: states are purged after 10 days by default, an excluded entity has no history, and long-term statistics are hourly. A shorter purge window would silently remove last week's prices.
 - **Solar as free.** Rejected: it is wrong whenever the export price is negative or exceeds a later import price.

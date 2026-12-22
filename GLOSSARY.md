@@ -40,7 +40,7 @@ The future **all-in prices** a mapped entity provides, as far as they are known.
 The price per kWh of charging on **solar surplus** topped up from the grid, weighted by the **grid share**.
 
 **Charging reimbursement**:
-An amount a **managed vehicle** earns per kWh charged, whatever the source.
+An amount a **managed vehicle** earns per kWh charged, whatever the source, given by an optional **mapped entity**.
 
 **Home battery**:
 The stationary battery that stores and releases energy for the house.
@@ -51,7 +51,7 @@ The stationary battery that stores and releases energy for the house.
 The highest quarter-hour average import of the current month.
 
 **Peak floor**:
-The lowest **peak target**, at least the 2.5 kW the grid operator always bills.
+The configured minimum of the **peak target**, never under the 2.5 kW the grid operator always bills.
 
 **Peak target**:
 The quarter-hour import the house stays under whenever the **deadline** allows: the **month peak**, at least the **peak floor**.
@@ -61,16 +61,16 @@ _Avoid_: effective peak limit, peak cap
 The quarter-hour import the **deadline** may never exceed: the configured maximum, or the **month peak** when that is already higher.
 
 **Peak limit**:
-The quarter-hour import in force: the **peak target**, or a higher value up to the **peak ceiling** when the **deadline** needs it.
+The quarter-hour import limit in force: the **peak target**, or a higher value up to the **peak ceiling** when the **deadline** needs it.
 
 **Safety margin**:
-The power kept free under the **peak limit** to absorb sudden household load.
+The power kept free under the **peak limit** to absorb sudden rises of the **household baseline**.
 
 **Quarter-hour budget**:
 The energy the house may still import in the current quarter-hour of the grid operator without exceeding the **peak limit**.
 
 **Peak protection**:
-Keeping every quarter-hour within the **peak limit** by steering the flexible assets.
+Keeping every quarter-hour within the **peak limit** by steering the **flexible assets**. **Fixed** with **respect peak** off is exempt.
 
 **Household baseline**:
 The power drawn by everything in the house that is not a flexible asset.
@@ -106,36 +106,42 @@ One EV charging run, from plug-in to unplug.
 One bounded way of charging: **Solar**, **SolarOnly**, **Fixed**, **CapTar** or **Off**. It behaves the same under every **profile**.
 
 **Solar**:
-The charge mode that follows the **solar surplus** and tops up from the grid when the **blended price** makes that cheaper than waiting.
+The **charge mode** that follows the **solar surplus** and tops up from the grid when the **blended price** makes that cheaper than waiting.
 
 **SolarOnly**:
-The charge mode that follows the **solar surplus** with no **grid share**.
+The **charge mode** that follows the **solar surplus** with no grid top-up outside the **hold time**.
 
 **Fixed**:
-The charge mode that charges at a current the user sets.
+The **charge mode** that charges at a current the user sets.
 
 **Respect peak**:
-The input of **Fixed** that says whether it stays under the **peak target**. When off, only the **fuse clamp** limits it.
+The **input** of **Fixed** that says whether it stays under the **peak target**. When off, only the **fuse clamp** limits it.
 
 **CapTar**:
-The charge mode that charges as fast as the **headroom** allows.
+The **charge mode** that charges as fast as the **headroom** allows.
 
 **Off**:
-The charge mode that does not charge.
+The **charge mode** that does not charge.
 
 **Profile**:
-A named strategy that sets the priority order between goals and between flexible assets, and so decides who chooses the **charge mode**: **Manual**, **Deadline first** or **Optimized**.
+A named strategy that sets the priority order between goals and between **flexible assets**, and so decides who chooses the **charge mode**: **Manual**, **Deadline first** or **Optimized**.
 _Avoid_: mode (that is the charge mode)
 
 **Manual**:
-The profile in which the user chooses the **charge mode**.
+The **profile** in which the user chooses the **charge mode**.
 
 **Deadline first**:
-The profile that charges to the **SOC target** at once, without waiting for sun or price.
+The **profile** that charges to the **SOC target** at once, without waiting for sun or price.
 
 **Optimized**:
-The profile that reaches the **SOC target** by the **deadline** at the lowest cost.
+The **profile** that reaches the **SOC target** by the **deadline** at the lowest cost.
 _Avoid_: Cheapest
+
+**Battery first**:
+The **profile**, to come with the **home battery**, that gives it the **solar surplus** before the car.
+
+**Catch-up rule**:
+Waiting for sun is allowed only while the grid can still deliver the missing energy before the **deadline**, under the **peak target**.
 
 **Planner**:
 The slow layer of ha-ems, which chooses the **charge mode** per quarter-hour over the **horizon** as the active **profile** directs.
@@ -152,10 +158,10 @@ The state of charge of a vehicle, in percent.
 The SOC a managed vehicle must reach by the deadline. A temporary target replaces it until unplug.
 
 **SOC floor**:
-The SOC below which a managed vehicle charges at once, whatever the **profile** waits for.
+The SOC below which a **managed vehicle** charges at once, whatever the **profile** waits for.
 
 **Target margin**:
-How far below the **SOC target** a vehicle may end before the **peak limit** is raised above the **peak target** for it.
+How far below its **SOC target** a **managed vehicle** may end before the **peak limit** is raised above the **peak target** for it.
 
 **Solar max**:
 The SOC above the SOC target up to which a vehicle charges from solar surplus only.
@@ -211,6 +217,9 @@ The applied value a device reports after a setpoint, confirming it landed.
 
 **Decision reason**:
 The reason for a change of **charge mode** or an intervention of **peak protection** or the **fuse clamp**, with the values it rests on, exposed as a **fact**.
+
+**Stale**:
+Said of a **mapped entity** whose reading is unavailable, unknown or older than its maximum age.
 
 **Liveness**:
 The **fact** that holds when the **real-time loop** last completed a cycle.

@@ -1,6 +1,6 @@
-# Two layers: profiles choose charge modes
+# Planner and real-time loop: profiles choose charge modes
 
-ha-ems decides in two layers. The planner picks one charge mode per quarter-hour, as the active profile directs. The real-time loop runs that mode and guards the limits. Guarding always has the last word, and the planner re-plans on what was actually charged.
+ha-ems decides in two parts. The planner picks one charge mode per quarter-hour, as the active profile directs. The real-time loop runs that mode and guards the limits. Guarding has the last word, except in Fixed with respect peak off, and the planner re-plans on what was actually charged.
 
 ## Charge modes
 
@@ -9,14 +9,14 @@ A charge mode behaves the same under every profile.
 | Charge mode | Rule |
 |---|---|
 | **Solar** | Follows the solar surplus and tops up from the grid while the blended price is below the cheapest grid quarter-hour still to come |
-| **SolarOnly** | Follows the solar surplus, no grid |
+| **SolarOnly** | Follows the solar surplus with no grid top-up. The hold time still applies |
 | **Fixed** | Charges at the current the user sets. "Respect peak" on: stays under the peak target. Off: only the fuse clamp applies |
 | **CapTar** | Charges as fast as the headroom allows |
 | **Off** | Does not charge |
 
 ## Profiles
 
-| Profile | Order of goals |
+| Profile | Behaviour |
 |---|---|
 | **Manual** | The user picks the charge mode |
 | **Deadline first** | Charges to the SOC target at once, without waiting for sun or price |
@@ -32,11 +32,11 @@ A fourth profile, Battery first, comes with the home battery.
 | The solar forecast counts for the forecast factor (starts at 100%) | | Yes |
 | Among quarter-hours of equal price the planner takes the latest ones before the time margin | | Yes |
 
-The deadline comes from a departure time per weekday and the "home until" date. A mapped external entity can override it later.
+The deadline comes from a departure time per weekday and the "home until" date. A mapped entity can override it later.
 
 Defaults carried over from the review in issue #5: time margin 1 h, hold time 5 min, cooldown 2 min.
 
-Every change of charge mode exposes its decision reason as a fact: a short reason code as the state, the values it rests on as attributes.
+Every change of charge mode, and every start of an intervention by peak protection or the fuse clamp, exposes its decision reason as a fact: a short reason code as the state, the values it rests on as attributes.
 
 ## Why
 
