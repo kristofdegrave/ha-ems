@@ -72,7 +72,7 @@ The IDesign decomposition of ha-ems ([ADR 0001](adr/0001-idesign-method.md)). Te
 |---|---|---|
 | Planner result | The charge mode of now, the peak limit, the quarter-hours chosen for the grid, the end of the horizon | PlanManager, at every planner run |
 | Cycle result | The setpoint, the values the facts show, whether charging on surplus can start | ControlManager, step 12 |
-| Cycle state | The charge mode, the setpoint and the simulation setting of the previous cycle, since when the hold time runs, since when ha-ems stopped charging, the readings the average needs | ControlManager, step 12 |
+| Cycle state | The charge mode, the setpoint and the simulation setting of the previous cycle, since when the hold time runs, since when ha-ems stopped charging, when the meter reading it used was reported, the readings the average needs | ControlManager, step 12 |
 
 ### Situations
 
@@ -103,18 +103,19 @@ Guard is steps 9 and 10 of the control cycle above. It adds no call, so the diag
 | "The budget covers the minimum current" | ProtectionEngine | The quarter-hour budget is at least what the house imports with the charger at the minimum current, times the time left in the quarter-hour. The safety margin is not counted |
 | Fuse clamp | ProtectionEngine | A current, per phase: the fuse rating minus the fuse margin and the other current on that phase, which is the meter's current less the charger draw. The charger's current is the charger draw through the voltage and the number of phases. The lowest phase counts |
 
-Step 9 returns a limit, rounded down to a whole ampere, which of the values set it, and at most one of two signals. The first case that fits decides. "Below the minimum current" is judged on the rounded limit.
+Step 9 returns a limit, rounded down to a whole ampere, which of the values set it, and at most one of three signals. The first case that fits decides. "Below the minimum current" is judged on the rounded limit.
 
 | Case | Limit | Signal |
 |---|---|---|
 | The meter is stale | The minimum current, whatever the charge mode wants | "Stale", with since when |
+| The meter gave no reading that is newer than the one the previous cycle used and reported in the current quarter-hour | None | "No new reading" |
 | The fuse clamp is below the minimum current | The fuse clamp | "Must stop" |
 | The budget does not cover the minimum current, except in Fixed with "respect peak" off | The lowest of the wanted current, the headroom and the fuse clamp | "Must stop" |
 | Fixed with "respect peak" off | The lowest of the wanted current and the fuse clamp | |
 | Any other case | The lowest of the wanted current, the headroom and the fuse clamp | |
 
 - The start condition and "must stop" by peak protection are one test: whether the budget covers the minimum current.
-- While the meter is silent within its maximum age, step 9 computes on the last reading.
+- A reading of an earlier quarter-hour would count its quarter-hour average against the new budget, and an old meter reading next to a newer charger reading would raise the limit. So without a new reading the setpoint holds, as [ADR 0007](adr/0007-safety-net-outside-ha-ems.md) says. With an empty cycle state every reading reported in the current quarter-hour is new.
 
 ### Step 10: AntiCyclingEngine
 
@@ -128,12 +129,13 @@ The first row that fits decides.
 | 2 | The charge mode is Off | Zero | |
 | 3 | "Stale", ha-ems charges, and the meter went stale less than 5 min ago | The minimum current | The hold time no longer runs |
 | 4 | "Stale" otherwise | Zero | |
-| 5 | "Must stop" | Zero | |
-| 6 | The limit is at least the minimum current, and ha-ems charges | The limit | The hold time no longer runs |
-| 7 | The limit is at least the minimum current, ha-ems has stopped, and the cooldown is over | The limit | |
-| 8 | The limit is at least the minimum current, ha-ems has stopped, and the cooldown runs | Zero | |
-| 9 | The limit is below the minimum current, ha-ems charges, the charge mode is that of the previous cycle, and the hold time is not over | The minimum current | The hold time starts if it was not running |
-| 10 | The limit is below the minimum current otherwise | Zero | |
+| 5 | "No new reading" | The setpoint of the previous cycle | Unchanged |
+| 6 | "Must stop" | Zero | |
+| 7 | The limit is at least the minimum current, and ha-ems charges | The limit | The hold time no longer runs |
+| 8 | The limit is at least the minimum current, ha-ems has stopped, and the cooldown is over | The limit | |
+| 9 | The limit is at least the minimum current, ha-ems has stopped, and the cooldown runs | Zero | |
+| 10 | The limit is below the minimum current, ha-ems charges, the charge mode is that of the previous cycle, and the hold time is not over | The minimum current | The hold time starts if it was not running |
+| 11 | The limit is below the minimum current otherwise | Zero | |
 
 - Every change of the setpoint from above zero to zero starts the cooldown and ends the hold time, in every row but row 1. A zero after zero, or after an empty cycle state, starts no cooldown.
 - The 5 min of row 3 are fixed and count from when the meter went stale. The hold time is not added to them.
@@ -146,25 +148,26 @@ Minimum current 6 A, one phase at 230 V, fuse rating 40 A, fuse margin 4 A, hold
 
 | Situation | Outcome |
 |---|---|
-| A kettle in CapTar: the budget no longer covers the minimum current | Step 9: "must stop". Row 5: zero, the cooldown starts. After the cooldown row 7 starts again once the limit is at least the minimum current and the budget covers it |
-| A microwave in CapTar: the headroom drops to 0.7 kW, which is 3 A, and the budget still covers | Step 9: 3 A. Row 9: 6 A and the hold time starts. Off after 2 min: row 6, the limit again. Still on after 5 min: row 10, zero and the cooldown |
-| The house draws 13.4 A while Fixed with "respect peak" off wants 32 A | The fuse clamp is 40 − 4 − 13.4 = 22.6 A. Step 9: 22 A. Row 6 |
-| The house draws 30.5 A | The fuse clamp is 5.5 A. Step 9: 5 A and "must stop". Row 5, in every charge mode |
-| Fixed 16 A with "respect peak" off and a kettle | Step 9 skips the headroom and the budget: 16 A. Row 6. The fuse clamp and "stale" still apply |
-| The meter is silent for 8 s at a maximum age of 10 s | Step 9 computes on the last reading, so the limit does not move |
+| A kettle in CapTar: the budget no longer covers the minimum current | Step 9: "must stop". Row 6: zero, the cooldown starts. After the cooldown row 8 starts again once the limit is at least the minimum current and the budget covers it |
+| A microwave in CapTar: the headroom drops to 0.7 kW, which is 3 A, and the budget still covers | Step 9: 3 A. Row 10: 6 A and the hold time starts. Off after 2 min: row 7, the limit again. Still on after 5 min: row 11, zero and the cooldown |
+| The house draws 13.4 A while Fixed with "respect peak" off wants 32 A | The fuse clamp is 40 − 4 − 13.4 = 22.6 A. Step 9: 22 A. Row 7 |
+| The house draws 30.5 A | The fuse clamp is 5.5 A. Step 9: 5 A and "must stop". Row 6, in every charge mode |
+| Fixed 16 A with "respect peak" off and a kettle | Step 9 skips the headroom and the budget: 16 A. Row 7. The fuse clamp and "stale" still apply |
+| The meter is silent for 8 s at a maximum age of 10 s | Step 9: "no new reading". Row 5: the setpoint of the previous cycle |
+| The cycle of 14:15:00 still reads the quarter-hour average of the quarter-hour before | The same: row 5, until the meter reports in the new quarter-hour |
 | The meter goes stale at 14:00:10 while CapTar charges at 16 A | Row 3: 6 A. At 14:05:10 row 4: zero, and the cooldown runs to 14:07:10 |
 | The meter goes stale while ha-ems has stopped | Row 4: zero, also after the cooldown |
-| The meter is back at 14:03:00, before the stop | Normal control at once: row 6 when the limit is at least the minimum current |
-| The meter is back at 14:06:00, after the stop | Zero until 14:07:10, then row 7 when the limit is at least the minimum current and the budget covers it |
-| First cycle after a restart, CapTar, the limit is 3 A | The cycle state is empty, so ha-ems counts as stopped. Row 10: zero, and no cooldown starts. When the limit is back, row 7 starts at once |
-| Simulation is turned off | The same: an empty cycle state. Row 7 when the limit is at least the minimum current, and "must stop" applies as in every cycle |
+| The meter is back at 14:03:00, before the stop | Normal control at once: row 7 when the limit is at least the minimum current |
+| The meter is back at 14:06:00, after the stop | Zero until 14:07:10, then row 8 when the limit is at least the minimum current and the budget covers it |
+| First cycle after a restart, CapTar, the limit is 3 A | The cycle state is empty, so ha-ems counts as stopped. Row 11: zero, and no cooldown starts. When the limit is back, row 8 starts at once |
+| Simulation is turned off | The same: an empty cycle state. Row 8 when the limit is at least the minimum current, and "must stop" applies as in every cycle |
 | CapTar or Solar becomes Off | Row 2: zero at once, no hold time. The cooldown starts |
 | The car is unplugged at 08:00:00 and another is plugged in at 08:00:40 | Row 1 until 08:00:40. Then an empty cycle state: no cooldown runs |
-| A cloud in Solar at 13:00:00 | Row 9: 6 A to 13:05:00. Then row 10: zero, and the cooldown runs to 13:07:00. Row 7 when the surplus is back after that |
-| The planner goes from CapTar to Solar with no surplus | The charge mode differs from the previous cycle. Row 10: zero at once |
-| 14:13:30, the cooldown is over, the budget does not cover the minimum current | Step 9: "must stop". Row 5: zero. In the new quarter-hour row 7, once the budget covers the minimum current |
-| 6 A was written 10 s ago, the car does not draw yet, and the headroom dips | ha-ems charges, since the previous setpoint was 6 A. Row 9 |
-| The car stopped by itself and the solar surplus dips | The same: row 9, then row 10 and the cooldown. The car drew nothing, so it costs nothing |
+| A cloud in Solar at 13:00:00 | Row 10: 6 A to 13:05:00. Then row 11: zero, and the cooldown runs to 13:07:00. Row 8 when the surplus is back after that |
+| The planner goes from CapTar to Solar with no surplus | The charge mode differs from the previous cycle. Row 11: zero at once |
+| 14:13:30, the cooldown is over, the budget does not cover the minimum current | Step 9: "must stop". Row 6: zero. In the new quarter-hour row 8, once the budget covers the minimum current |
+| 6 A was written 10 s ago, the car does not draw yet, and the headroom dips | ha-ems charges, since the previous setpoint was 6 A. Row 10 |
+| The car stopped by itself and the solar surplus dips | The same: row 10, then row 11 and the cooldown. The car drew nothing, so it costs nothing |
 
 ## Planner triggers
 
