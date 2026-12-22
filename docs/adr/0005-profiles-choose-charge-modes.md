@@ -8,8 +8,8 @@ A charge mode behaves the same under every profile.
 
 | Charge mode | Rule |
 |---|---|
-| **Solar** | Follows the solar surplus. When the surplus is below the minimum current, it tops up from the grid to the minimum current, never further, while the blended price is below the lowest import price of any quarter-hour still to come, up to the deadline or, without one, 24 h ahead. It never starts without surplus. When the surplus is gone or the top-up no longer pays while it charges on surplus, the hold time applies and then it stops |
-| **SolarOnly** | Follows the solar surplus with no grid top-up. The hold time still applies |
+| **Solar** | Follows the solar surplus. When the surplus is below the minimum current, it tops up from the grid to the minimum current, never further, while the blended price is below the lowest import price still to come within the horizon. It never starts without surplus. When the surplus is below the minimum current and the top-up does not pay, the hold time applies and then it stops |
+| **SolarOnly** | Follows the solar surplus with no grid top-up. When the surplus falls below the minimum current, the hold time applies and then it stops |
 | **Fixed** | Charges at the current the user sets. "Respect peak" on: limited to the headroom. Off: only the fuse clamp applies |
 | **CapTar** | Charges as fast as the headroom allows |
 | **Off** | Does not charge |
@@ -40,7 +40,7 @@ The deadline is the next departure time, from a departure time per weekday. The 
 
 ## Planner
 
-The planner plans only the quarter-hours that charge from the grid. Sun needs no plan: the next section gives the charge mode of every other quarter-hour.
+The planner plans only the quarter-hours that charge from the grid. The section "Which charge mode applies" gives the charge mode of every other quarter-hour.
 
 | Rule | Content |
 |---|---|
@@ -71,7 +71,7 @@ Under Optimized and Deadline first, for a managed vehicle whose SOC was reported
 | Managed vehicle with no departure time on any weekday | There is no deadline. The planner looks 24 h ahead, counts the expected solar surplus first, and takes from the grid only what is then missing to the SOC target. The catch-up rule has nothing to guard, and the peak limit is never raised |
 | The SOC goes unavailable after it was reported | The SOC is estimated ([ADR 0007](0007-safety-net-outside-ha-ems.md)) and the vehicle stays planned |
 
-The SOC wait can be switched off per vehicle, for a source that does not report an unchanged value: the value shown at plug-in then counts. What ha-ems knows of the charge session survives a restart.
+The SOC wait time can be switched off per vehicle, for a source that does not report an unchanged value: the value shown at plug-in then counts. What ha-ems knows of the charge session survives a restart.
 
 ## Charge limit
 
@@ -80,11 +80,12 @@ For a managed vehicle ha-ems writes the car's charge limit, under every profile 
 | Situation | Charge limit |
 |---|---|
 | Below the SOC target | The SOC target |
-| At the SOC target, when there is solar surplus (Optimized, Deadline first) or SolarOnly is picked (Manual) | The solar max |
+| At the SOC target, while the car charges on surplus: under Optimized and Deadline first, or with SolarOnly picked under Manual | The solar max |
+| That charging has been stopped for a configured time (default 15 min), or sunset | Back to the SOC target, until charging on surplus can start again |
 | Any other charge mode under Manual | The SOC target |
-| Charging on surplus has been stopped for a configured time (default 15 min), or sunset | Back to the SOC target |
 | No SOC reported in this charge session | The SOC target, never the solar max |
-| The charge limit changes without a write by ha-ems | The user set it: it becomes the temporary target until unplug, and ha-ems leaves it. A change to or from unavailable or unknown is never a user change |
+
+A temporary target replaces the SOC target in every row. The user sets it through the ha-ems input or on the car: a charge limit that changes without a write by ha-ems becomes the temporary target until unplug. A change to or from unavailable or unknown is never a user change.
 
 When the charge limit cannot be written, ha-ems exposes that as a fact and stops the charger itself at the same SOC, once an SOC is known.
 
@@ -108,5 +109,5 @@ Every change of charge mode, every raise of the peak limit above the peak target
 - **Deadline first charging at once.** Rejected: Optimized already plans to the deadline, so charging at once would only cost more.
 - **Solar first profile**, which ignores the forecast and bets on sun. Dropped: it only beats Optimized when the forecast is far too low. It replaces "Maximum solar" from issue #5.
 - **A full optimiser now.** Deferred until several flexible assets compete.
-- **A configured grid share.** Rejected: a fixed share refuses charging that is cheaper than the night. The grid share is what the minimum current needs beyond the surplus, and the prices decide whether it is allowed.
+- **A configured grid share.** Rejected: a fixed share refuses charging that is cheaper than the night. The prices decide whether the grid share is allowed.
 - **Off outside the planned quarter-hours.** Rejected: unexpected surplus would go to the grid.

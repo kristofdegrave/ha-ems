@@ -14,8 +14,11 @@ The expected solar production for the coming hours and days.
 **Forecast factor**:
 The share of the **solar forecast** the **planner** counts on.
 
+**Expected solar surplus**:
+The **solar surplus** the **planner** counts on for a future quarter-hour: the **solar forecast** times the **forecast factor**, less the **household baseline**.
+
 **Grid share**:
-The part of a **flexible asset**'s power that comes from the grid while it follows the **solar surplus**. It is what the **minimum current** needs beyond the surplus; the prices decide whether it is allowed, and it is not an input.
+The part of a **flexible asset**'s power that comes from the grid while it follows the **solar surplus**. It is what the **minimum current** needs beyond the surplus; the prices decide whether it is allowed, and it is not an **input**.
 
 **Tariff**:
 The price structure of the user's energy contract, such as fixed, day and night, or dynamic. ha-ems sees it only through the **import price** and the **export price**.
@@ -202,7 +205,7 @@ The time before the **deadline** by which charging aims to be finished. **Optimi
 The period from now until the **deadline**, or 24 h ahead without one.
 
 **Solar reserve**:
-The part of the **SOC target** left for expected solar to fill within the **horizon**, instead of charging it from the grid.
+The part of the **SOC target** left for the **expected solar surplus** to fill within the **horizon**, instead of charging it from the grid.
 
 ## Anti-cycling
 
@@ -210,7 +213,7 @@ The part of the **SOC target** left for expected solar to fill within the **hori
 Limiting how often charging starts and stops, as opposed to how often the current changes.
 
 **Hold time**:
-How long charging stays at the **minimum current** before it stops, once the **solar surplus** it was charging on is gone, the grid top-up no longer pays or the **headroom** drops below the minimum current.
+How long charging stays at the **minimum current** before it stops, once the **solar surplus** it was charging on no longer covers the minimum current and no grid top-up pays, or the **headroom** drops below it.
 
 **Minimum current**:
 The lowest current at which the charger can charge.
