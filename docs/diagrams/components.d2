@@ -1,0 +1,70 @@
+# ha-ems components per IDesign layer, docs/system-design.md
+direction: down
+
+clients: Clients {
+  entities: Facts and inputs
+  config: Config flow
+  clock: Control clock
+  triggers: Planner triggers
+}
+
+managers: Managers {
+  plan: PlanManager
+  control: ControlManager
+}
+
+engines: Engines {
+  planning: PlanningEngine
+  profile: ProfileEngine
+  mode: ChargeModeEngine
+  protection: ProtectionEngine
+}
+
+ra: ResourceAccess {
+  meter: MeterAccess
+  charger: ChargerAccess
+  vehicle: VehicleAccess
+  price: PriceAccess
+  forecast: ForecastAccess
+  settings: SettingsAccess
+  state: StateAccess
+}
+
+resources: Resources {
+  mapped: Mapped entities
+  entry: Config entry
+  store: Home Assistant store
+}
+
+util: Utilities {
+  publisher: Publisher
+  log: Logging
+}
+
+clients.clock -> managers.control
+clients.triggers -> managers.plan
+clients.entities -> managers.plan
+clients.config -> managers.plan
+
+managers.plan -> engines.planning
+managers.plan -> engines.profile
+managers.control -> engines.mode
+managers.control -> engines.protection
+
+managers.plan -> ra
+managers.control -> ra
+engines.planning -> ra.price
+engines.planning -> ra.forecast
+engines.mode -> ra.price
+
+ra.meter -> resources.mapped
+ra.charger -> resources.mapped
+ra.vehicle -> resources.mapped
+ra.price -> resources.mapped
+ra.price -> resources.store
+ra.forecast -> resources.mapped
+ra.settings -> resources.entry
+ra.settings -> resources.store
+ra.state -> resources.store
+
+managers -> util
