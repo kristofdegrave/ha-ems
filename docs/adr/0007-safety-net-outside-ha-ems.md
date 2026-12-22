@@ -17,11 +17,11 @@ Heartbeat, validity time and safe current are the charger's own terms, not ha-em
 
 ## Stale readings
 
-A mapped entity that is unavailable or unknown is stale at once. One that reports periodically, the meter and the charger, is also stale past a maximum age, measured from its last report. An unchanged value is not stale by itself: a price can hold for hours. ha-ems falls back to the cautious side and exposes the fallback as a fact.
+A mapped entity that is unavailable or unknown is stale at once. Only the meter and the charger also have a maximum age, measured from their last report and configured with the mapping (defaults 90 s and 180 s; as guidance, at least twice the source's reporting interval). It can be switched off for a source that reports only when its value changes. A price or a forecast can hold for hours and is never stale by age. ha-ems falls back to the cautious side and exposes the fallback as a fact.
 
 | Mapped entity | Fallback |
 |---|---|
-| Meter | Minimum current once its maximum age passes, stop after 5 min. The maximum age is configured with the mapping (default 90 s for the meter). As guidance, it is at least twice the source's reporting interval |
+| Meter | Minimum current once its maximum age passes, stop after 5 min |
 | Charger | Keep writing the setpoint, expose "charger not responding" |
 | Vehicle SOC | Estimate from the energy the charger delivered. A vehicle with no SOC entity behaves as a guest vehicle |
 | Price | Last week's prices ([ADR 0006](0006-price-curve-from-all-in-entities.md)) |

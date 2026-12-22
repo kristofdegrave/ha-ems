@@ -94,6 +94,9 @@ A vehicle configured in ha-ems with its own state of charge, charge limit and lo
 **Guest vehicle**:
 A vehicle at the charger that is not a managed vehicle. It has no SOC target, solar max or deadline.
 
+**Guest mode**:
+The **charge mode** of a vehicle with no readable **SOC**, a **guest vehicle** included, under **Optimized** and **Deadline first**.
+
 **Vehicle at charger**:
 The vehicle currently plugged into the charger: a managed vehicle or a guest vehicle.
 
@@ -222,7 +225,7 @@ The reason for a change of **charge mode** or an intervention of **peak protecti
 Said of a **mapped entity** whose reading is unavailable, unknown or older than its **maximum age**.
 
 **Maximum age**:
-How long a **mapped entity** may go without reporting before its reading is **stale**.
+How long the meter or the charger may go without reporting before its reading is **stale**.
 
 **Liveness**:
 The **fact** that holds when the **real-time loop** last completed a cycle outside **simulation**.

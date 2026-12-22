@@ -34,9 +34,11 @@ Rules of Optimized and Deadline first:
 
 | Difference | Optimized | Deadline first |
 |---|---|---|
-| Time margin | Default 1 h | Its own, larger setting |
+| Time margin | Default 1 h | Its own setting, default 2 h |
 | Target margin | Applies | None: the peak limit is raised for the full SOC target |
 | Peak ceiling | The configured maximum | Its own configured maximum ([ADR 0004](0004-objective-and-peak-policy.md)) |
+
+A vehicle with no readable SOC, a guest vehicle included, cannot be planned. Under Optimized and Deadline first it charges in the configured guest mode (default CapTar) until the car stops, and the peak limit is never raised for it.
 
 The deadline comes from a departure time per weekday and the "home until" date. A mapped entity can override it later.
 
