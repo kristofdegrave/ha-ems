@@ -10,7 +10,7 @@ A charge mode behaves the same under every profile.
 |---|---|
 | **Solar** | Follows the solar surplus. With surplus below the minimum current it tops up from the grid to the minimum current, never further, and only while the blended price is below the lowest import price still to come within the horizon. With no surplus at all it does not charge |
 | **SolarOnly** | Follows the solar surplus with no grid top-up. With surplus below the minimum current it does not charge |
-| **Fixed** | Charges at the current the user sets. "Respect peak" on: limited to the headroom. Off: only the fuse clamp applies |
+| **Fixed** | Charges at the current the user sets. "Respect peak" on: limited to the headroom. Off: only the fuse clamp and the fallback on a stale meter apply |
 | **CapTar** | Charges as fast as the headroom allows |
 | **Off** | Does not charge |
 

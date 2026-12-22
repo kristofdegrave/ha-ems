@@ -136,7 +136,7 @@ The **charge mode** that follows the **solar surplus** with no grid top-up outsi
 The **charge mode** that charges at a current the user sets.
 
 **Respect peak**:
-The **input** of **Fixed** that says whether it stays within the **headroom**. When off, only the **fuse clamp** limits it.
+The **input** of **Fixed** that says whether it stays within the **headroom**. When off, only the **fuse clamp** and the fallback on a **stale** meter limit it.
 
 **CapTar**:
 The **charge mode** that charges as fast as the **headroom** allows.
@@ -243,7 +243,7 @@ The lowest current at which the charger can charge.
 The minimum time after ha-ems stops charging before it may start again.
 
 **Start condition**:
-The check that the quarter-hour budget covers the minimum current until the quarter ends, required before charging starts.
+The check that the **quarter-hour budget** covers the **minimum current** until the quarter-hour ends, required before charging starts in a **charge mode** that **peak protection** guards. Peak protection stops on the same check.
 
 ## System boundary
 
