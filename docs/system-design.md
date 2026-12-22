@@ -115,6 +115,8 @@ Every change of the setpoint from above zero to zero starts the cooldown, whatev
 
 An empty cycle state counts as stopped with no cooldown running. The first cycle writes the limit of step 9 when that is at least the minimum current, and zero otherwise: no hold time, and that zero starts no cooldown.
 
+The hold time starts when ha-ems charges and the limit of step 9 falls below the minimum current without "must stop". Its timer is cleared in the first cycle in which the limit is at least the minimum current again, so the next dip gets a full hold time.
+
 ## Planner triggers
 
 The planner runs on every quarter-hour boundary and on each trigger below. The PlanManager takes triggers within 2 s together: the run starts 2 s after the first.
