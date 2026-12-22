@@ -23,9 +23,9 @@ A mapped entity that is unavailable or unknown is stale at once. One that report
 | Price | Last week's pattern ([ADR 0006](0006-price-curve-from-all-in-entities.md)) |
 | Solar forecast | Zero sun |
 
-## Shadow run
+## Simulation
 
-ha-ems has a "control active" switch that starts off. While off, ha-ems computes everything and exposes what it would do, but writes no setpoint. This shadow run can sit next to an existing controller, and two controllers never write to the same charger.
+ha-ems has a "simulation" switch. While on, ha-ems computes everything and exposes what it would do, but writes no setpoint. It is on at first setup, restores its last state after a restart, and is on when nothing can be restored. Simulation can run next to an existing controller, and two controllers never write to the same charger.
 
 ## Why
 

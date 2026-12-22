@@ -6,15 +6,15 @@ The planner works on two price curves, import and export, with one price per qua
 |---|---|
 | Now | The mapped import and export price entities, including taxes and grid fees |
 | Later, when a price outlook is mapped (dynamic contract, not in the first version) | The price outlook, as far as it reaches |
-| Later, otherwise | The price of the same quarter-hour one week earlier, from the entity's history |
-| No history yet | The price of now |
+| Later, otherwise | The price of the same quarter-hour one week earlier, from the prices ha-ems stored itself over the last 7 days |
+| Nothing stored for that quarter-hour | The price of now, and a fact says the pattern is missing |
 
 Solar surplus is priced at the export price, because charging from it gives up that income. Grid energy is priced at the import price. One cheapest-first rule then covers both sources, negative prices included.
 
 ## Why
 
 - **Volatility:** the tariff, the supplier formula and taxes change. They stay in HA config, in line with [ADR 0002](0002-system-boundary.md).
-- **One source of truth:** the tariff lives in the price entity only. A fixed tariff and a day, night and weekend tariff both repeat weekly, so the history reproduces them without configuration.
+- **One source of truth:** the tariff lives in the price entity only. A fixed tariff and a day, night and weekend tariff both repeat weekly, so the stored week reproduces them without configuration.
 - **Robust ranking:** when a variable tariff changes level, last week's amounts are off by cents but the order of the quarter-hours holds.
 
 ## Consequences
@@ -22,9 +22,11 @@ Solar surplus is priced at the export price, because charging from it gives up t
 - A price outlook must be all-in too. Comparing a wholesale outlook with an all-in price of now misleads the planner.
 - A public holiday billed as weekend is estimated wrong.
 - Translating a source into the curve stays in ResourceAccess.
+- The first week after setup has no pattern, so the planner charges on the price of now.
 
 ## Considered options
 
 - **Contract, windows and an all-in formula in ha-ems** (the earlier decision in issue #5). Dropped: the tariff would live in two places and every supplier formula would be ha-ems code.
 - **Time windows configured in ha-ems as the fallback.** Rejected for the same duplication.
+- **Last week's prices from the HA recorder.** Rejected: states are purged after 10 days by default, an excluded entity has no history, and long-term statistics are hourly. A shorter purge window would silently remove the pattern.
 - **Solar as free.** Rejected: it is wrong whenever the export price is negative or exceeds a later import price.

@@ -215,8 +215,9 @@ The reason for a change of **charge mode** or an intervention of **peak protecti
 **Liveness**:
 The **fact** that holds when the **real-time loop** last completed a cycle.
 
-**Shadow run**:
+**Simulation**:
 ha-ems computing and exposing what it would do while it writes no **setpoint**.
+_Avoid_: shadow run, dry run
 
 **Blueprint**:
 An optional HA automation template, shipped with ha-ems, that turns facts into notifications or prompts.
