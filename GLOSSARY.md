@@ -95,7 +95,7 @@ A vehicle configured in ha-ems with its own state of charge, charge limit and lo
 A vehicle at the charger that is not a managed vehicle. It has no SOC target, solar max or deadline.
 
 **Guest mode**:
-The **charge mode** of a vehicle with no readable **SOC**, a **guest vehicle** included, under **Optimized** and **Deadline first**.
+The configured **charge mode** in which a vehicle with no **SOC** value yet in its **charge session**, a **guest vehicle** included, charges under **Optimized** and **Deadline first**.
 
 **Vehicle at charger**:
 The vehicle currently plugged into the charger: a managed vehicle or a guest vehicle.
@@ -144,7 +144,7 @@ _Avoid_: Cheapest
 The **profile**, to come with the **home battery**, that gives it the **solar surplus** before the car.
 
 **Catch-up rule**:
-Waiting for sun is allowed only while the grid can still deliver the missing energy before the **deadline**, under the **peak target**.
+Waiting for sun is allowed only while the grid can still deliver the missing energy under the **peak target**: before the **deadline** in **Optimized**, before the **deadline** minus the **time margin** in **Deadline first**.
 
 **Planner**:
 The slow layer of ha-ems, which chooses the **charge mode** per quarter-hour over the **horizon** as the active **profile** directs.
@@ -164,7 +164,7 @@ The SOC a managed vehicle must reach by the deadline. A temporary target replace
 The **SOC** below which a **managed vehicle** charges at once under **Optimized** and **Deadline first**.
 
 **Target margin**:
-How far below its **SOC target** a **managed vehicle** may end under **Optimized** before the **peak limit** is raised above the **peak target** for it.
+How far below its **SOC target**, in percentage points of **SOC**, a **managed vehicle** may end under **Optimized** before the **peak limit** is raised above the **peak target** for it.
 
 **Solar max**:
 The SOC above the SOC target up to which a vehicle charges from solar surplus only.
@@ -217,6 +217,12 @@ _Avoid_: command
 
 **Read-back**:
 The applied value a device reports after a setpoint, confirming it landed.
+
+**Expected SOC**:
+The **SOC** ha-ems expects the **vehicle at charger** to have at the **deadline**, exposed as a **fact**.
+
+**Deadline unreachable**:
+The **fact** that is on when the **expected SOC** stays below what the active **profile** aims for, even at its **peak ceiling**.
 
 **Decision reason**:
 The reason for a change of **charge mode** or an intervention of **peak protection** or the **fuse clamp**, with the values it rests on, exposed as a **fact**.

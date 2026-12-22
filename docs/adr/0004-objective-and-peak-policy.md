@@ -14,9 +14,11 @@ The safety margin (default 250 W) is kept free under the peak limit.
 
 When the SOC target cannot be reached under the peak target, the planner acts in this order:
 
-1. Use all remaining time under the peak target, including the expensive quarter-hours.
-2. Raise the peak limit above the peak target as little as needed, never above the peak ceiling, and only to reach the SOC target minus the **target margin** of the vehicle (default 5%). Deadline first applies no target margin.
-3. If that is still not enough, expose the shortfall as a fact.
+1. Use every quarter-hour under the peak target up to the deadline minus the time margin, including the expensive ones.
+2. Optimized only: use the time margin as well.
+3. Raise the peak limit above the peak target to the lowest value that suffices, never above the peak ceiling, and only to reach the SOC target minus the **target margin** of the vehicle (default 5 percentage points of SOC). Deadline first applies no target margin.
+
+Two facts report the outcome. The expected SOC at the deadline is always exposed. "Deadline unreachable" is on when, even at the peak ceiling of the profile, the car ends below what the profile aims for: the SOC target minus the target margin in Optimized, the SOC target in Deadline first.
 
 A cheap price never lifts the peak limit above the peak target.
 

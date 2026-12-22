@@ -5,7 +5,7 @@ ha-ems applies the fuse clamp and the peak limit in every cycle, but it is not t
 | Layer | Owner | Behaviour |
 |---|---|---|
 | Fuse clamp | ha-ems | Per phase, in every charge mode: the charger gets at most the fuse rating minus the other current on that phase minus a fuse margin, configured separately from the safety margin. The busiest phase decides |
-| Liveness | ha-ems | A fact holds the time of the last control cycle outside simulation, refreshed at a fixed interval well inside the charger's validity time. It is unknown until the first such cycle after a start or reload, and it is not restored |
+| Liveness | ha-ems | A fact holds the time of the last control cycle outside simulation. It gets a new time in every such cycle, after the setpoint of that cycle is written, and the cycle is well inside the charger's validity time. It is unknown until the first such cycle after a start or reload, and it is not restored |
 | Heartbeat | HA config | Forwards the setpoint to the charger each time the liveness fact gets a new time, and never on a change of the setpoint entity alone. A change to or from unknown or unavailable forwards nothing |
 | Safe current | Charger | When the setpoint is not renewed within the validity time, the charger falls back to its safe current |
 
@@ -21,9 +21,9 @@ A mapped entity that is unavailable or unknown is stale at once. Only the meter 
 
 | Mapped entity | Fallback |
 |---|---|
-| Meter | Minimum current once its maximum age passes, stop after 5 min |
+| Meter | The last setpoint holds until the meter is stale. Then minimum current, and a stop 5 min after it went stale. The first fresh reading resumes normal control; after a stop, cooldown and the start condition apply |
 | Charger | Keep writing the setpoint, expose "charger not responding" |
-| Vehicle SOC | Estimate from the energy the charger delivered. A vehicle with no SOC entity behaves as a guest vehicle |
+| Vehicle SOC | Once a value was read in the charge session: estimate from the energy the charger delivered. Before that: guest mode ([ADR 0005](0005-profiles-choose-charge-modes.md)) |
 | Price | Last week's prices ([ADR 0006](0006-price-curve-from-all-in-entities.md)) |
 | Solar forecast | Zero sun |
 

@@ -6,8 +6,8 @@ The planner works on two price curves, import and export, with one price per qua
 |---|---|
 | Now | The mapped import and export price entities, including taxes and grid fees |
 | Later, when a price outlook is mapped (dynamic contract, not in the first version) | The price outlook, as far as it reaches |
-| Later, otherwise | The price of the same quarter-hour one week earlier, from the prices ha-ems stored itself over the last 7 days |
-| Nothing stored for that quarter-hour | The price of now, and a fact says last week's prices are missing |
+| Later, otherwise | The latest price ha-ems stored for that weekday and quarter-hour, in local time. ha-ems keeps 7 days of prices itself |
+| Nothing stored for that quarter-hour | The price of now, or the last known price when the price entity is stale. A fact says last week's prices are missing |
 
 The planner re-plans when real prices replace an estimate. The catch-up rule keeps protecting the deadline meanwhile.
 
