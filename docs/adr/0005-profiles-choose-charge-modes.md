@@ -80,7 +80,7 @@ For a managed vehicle ha-ems writes the car's charge limit, under every profile 
 | Situation | Charge limit |
 |---|---|
 | Below the SOC target | The SOC target |
-| At the SOC target, while the car charges on surplus: under Optimized and Deadline first, or with SolarOnly picked under Manual | The solar max |
+| At the SOC target, from the moment charging on surplus can start: under Optimized and Deadline first, or with SolarOnly picked under Manual | The solar max |
 | That charging has been stopped for a configured time (default 15 min), or sunset | Back to the SOC target, until charging on surplus can start again |
 | Any other charge mode under Manual | The SOC target |
 | No SOC reported in this charge session | The SOC target, never the solar max |
