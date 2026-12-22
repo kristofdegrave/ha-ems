@@ -5,20 +5,45 @@ The shared language of ha-ems. One entry per term; edit via the `domain-modeling
 ## Energy
 
 **Solar surplus**:
-The power the flexible assets could use without importing: what they draw now plus what the house sends to the grid. One value for the whole house.
+The power the **flexible assets** could use without importing: what they draw now plus what the house sends to the grid, less what it takes from the grid. One value for the whole house.
 _Avoid_: excess
 
 **Solar forecast**:
 The expected solar production for the coming hours and days.
 
-**Grid share**:
-How much of a flexible asset's power may come from the grid while it follows the solar surplus.
+**Forecast factor**:
+The share of the **solar forecast** the **planner** counts on.
 
-**Charge mode**:
-How the charger follows the energy sources: Solar (some grid share), SolarOnly (no grid share), a fixed current, or off.
+**Expected solar surplus**:
+The **solar surplus** the **planner** counts on for a future quarter-hour: the **solar forecast** times the **forecast factor**, less the **household baseline**.
+
+**Grid share**:
+The part of a **flexible asset**'s power that comes from the grid while it follows the **solar surplus**. It is what the **minimum current** needs beyond the surplus; the prices decide whether it is allowed, and it is not an **input**.
 
 **Tariff**:
-The price of grid energy at a given time, import or export.
+The price structure of the user's energy contract, such as fixed, day and night, or dynamic. ha-ems sees it only through the **import price** and the **export price**.
+_Avoid_: contract type
+
+**All-in price**:
+A price per kWh with taxes, grid fees and supplier charges included.
+
+**Import price**:
+The **all-in price** of a kWh taken from the grid.
+
+**Export price**:
+The **all-in price** paid for a kWh sent to the grid. It is also what charging from **solar surplus** costs.
+
+**Price curve**:
+The **import price** or **export price** per quarter-hour over the **horizon**.
+
+**Price outlook**:
+The future **all-in prices** a **mapped entity** provides, as far as they are known.
+
+**Blended price**:
+The price per kWh of charging on **solar surplus** topped up from the grid, weighted by the **grid share**.
+
+**Charging reimbursement**:
+An amount a **managed vehicle** earns per kWh charged, whatever the source, given by an optional **mapped entity**.
 
 **Home battery**:
 The stationary battery that stores and releases energy for the house.
@@ -28,25 +53,40 @@ The stationary battery that stores and releases energy for the house.
 **Month peak**:
 The highest quarter-hour average import of the current month.
 
-**Effective peak limit**:
-The quarter-hour import the house stays under: the month peak, raised to a floor and capped at a configured maximum.
-_Avoid_: peak cap
+**Peak floor**:
+The configured minimum of the **peak target**, never under the 2.5 kW the grid operator always bills.
+
+**Peak target**:
+The quarter-hour import the house stays under whenever the **deadline** allows: the **month peak**, at least the **peak floor**.
+_Avoid_: effective peak limit, peak cap
+
+**Peak ceiling**:
+The quarter-hour import the **deadline** may never exceed: the configured maximum, or the **month peak** when that is already higher. **Deadline first** has its own configured maximum.
+
+**Peak limit**:
+The quarter-hour import limit in force: the **peak target**, or a higher value up to the **peak ceiling** when the **deadline** needs it.
+
+**Safety margin**:
+The power kept free under the **peak limit** to absorb sudden rises of the **household baseline**.
 
 **Quarter-hour budget**:
-The energy the house may still import in the current quarter-hour of the grid operator without exceeding the effective peak limit.
+The energy the house may still import in the current quarter-hour of the grid operator without exceeding the **peak limit**.
 
 **Peak protection**:
-Keeping every quarter-hour within the effective peak limit by steering the flexible assets.
+Keeping every quarter-hour within the **peak limit** by steering the **flexible assets**. **Fixed** with **respect peak** off is exempt.
 
 **Household baseline**:
-The power drawn by everything in the house that is not a flexible asset.
+The power drawn by everything in the house that is not a **flexible asset**.
 
 **Headroom**:
-The power left for the flexible assets: the effective peak limit minus the safety margin and the household baseline. One value for the whole house.
+The power left for the **flexible assets**: the **peak limit** minus the **safety margin** and the **household baseline**. One value for the whole house.
 
 **Fuse clamp**:
 The hard, instantaneous limit on the grid connection current, above every profile.
 _Avoid_: fuse protection
+
+**Fuse margin**:
+The current the **fuse clamp** keeps free under the fuse rating, set apart from the **safety margin**.
 
 ## Assets and vehicles
 
@@ -55,10 +95,19 @@ A device whose power ha-ems steers, such as the charger or the home battery.
 _Avoid_: load, consumer
 
 **Managed vehicle**:
-A vehicle configured in ha-ems with its own state of charge, charge limit and location.
+A vehicle configured in ha-ems with its own location and, where the car provides them, **SOC** and **charge limit**.
+
+**Charge limit**:
+The **SOC** at which the car itself stops charging.
 
 **Guest vehicle**:
 A vehicle at the charger that is not a managed vehicle. It has no SOC target, solar max or deadline.
+
+**Guest mode**:
+The configured **charge mode** in which a vehicle with no **SOC** reported in its **charge session**, a **guest vehicle** included, charges under **Optimized** and **Deadline first**.
+
+**SOC wait time**:
+How long a **managed vehicle** waits without charging after plug-in for its **SOC** to be reported, under **Optimized** and **Deadline first**, before it falls to the **guest mode**.
 
 **Vehicle at charger**:
 The vehicle currently plugged into the charger: a managed vehicle or a guest vehicle.
@@ -66,36 +115,97 @@ The vehicle currently plugged into the charger: a managed vehicle or a guest veh
 **Charge session**:
 One EV charging run, from plug-in to unplug.
 
-## Charging goals
+## Charge modes and profiles
+
+**Charge mode**:
+One bounded way of charging: **Solar**, **SolarOnly**, **Fixed**, **CapTar** or **Off**. It behaves the same under every **profile**.
+
+**Solar**:
+The **charge mode** that follows the **solar surplus** and tops up from the grid to the **minimum current** when the **blended price** makes that cheaper than waiting.
+
+**SolarOnly**:
+The **charge mode** that follows the **solar surplus** with no grid top-up outside the **hold time**.
+
+**Fixed**:
+The **charge mode** that charges at a current the user sets.
+
+**Respect peak**:
+The **input** of **Fixed** that says whether it stays within the **headroom**. When off, only the **fuse clamp** limits it.
+
+**CapTar**:
+The **charge mode** that charges as fast as the **headroom** allows.
+
+**Off**:
+The **charge mode** that does not charge.
 
 **Profile**:
-A named strategy that sets the priority order between goals and between flexible assets.
+A named strategy that sets the priority order between goals and between **flexible assets**, and so decides who chooses the **charge mode**: **Manual**, **Deadline first** or **Optimized**, and later **Battery first**.
 _Avoid_: mode (that is the charge mode)
+
+**Manual**:
+The **profile** in which the user chooses the **charge mode**.
+
+**Deadline first**:
+The **profile** that plans like **Optimized** but puts the **deadline** before cost.
+
+**Optimized**:
+The **profile** that reaches the **SOC target** by the **deadline** at the lowest cost.
+_Avoid_: Cheapest
+
+**Battery first**:
+The **profile**, to come with the **home battery**, that gives it the **solar surplus** before the car.
+
+**Catch-up rule**:
+The rule that waiting for sun is allowed only while the grid can still deliver the missing energy under the **peak target**: before the **deadline** in **Optimized**, before the **deadline** minus the **time margin** in **Deadline first**.
+
+**Planner**:
+The slow layer of ha-ems, which sets the **charge mode** per quarter-hour over the **horizon** as the active **profile** directs, by planning the quarter-hours that charge from the grid.
+
+**Real-time loop**:
+The fast layer of ha-ems, which runs the chosen **charge mode** and applies **peak protection** and the **fuse clamp** in every **control cycle**.
+
+**Control cycle**:
+One pass of the **real-time loop**: read, decide, write the **setpoint**.
+
+## Charging goals
 
 **SOC**:
 The state of charge of a vehicle, in percent.
 
 **SOC target**:
-The SOC a managed vehicle must reach by the deadline. A temporary target replaces it until unplug.
+The **SOC** a **managed vehicle** must reach by the **deadline**. A **temporary target** replaces it until unplug.
+
+**Temporary target**:
+The target the user sets for one **charge session**, through the ha-ems **input** or by changing the car's **charge limit**, which replaces the **SOC target** and the **solar max** until unplug.
+
+**SOC floor**:
+The **SOC** below which a **managed vehicle** charges at once under **Optimized** and **Deadline first**.
+
+**Target margin**:
+How far below its **SOC target**, in percentage points of **SOC**, a **managed vehicle** may end under **Optimized** before the **peak limit** is raised above the **peak target** for it.
 
 **Solar max**:
 The SOC above the SOC target up to which a vehicle charges from solar surplus only.
 
 **Deadline**:
-The next future departure of the vehicle at the charger.
+The next future departure of the **vehicle at charger**, or the first one after its **last day home**.
 _Avoid_: departure time (that is the input the deadline comes from)
+
+**Last day home**:
+The date up to and including which a **managed vehicle** stays home, so that no departure before the next day counts as its **deadline**.
+_Avoid_: home until
 
 **Required power**:
 The power needed to reach the SOC target by the deadline, counting charging loss and the time margin.
 
 **Time margin**:
-The time before the deadline by which charging aims to be finished.
+The time before the **deadline** by which charging aims to be finished. **Optimized** and **Deadline first** each have their own.
 
 **Horizon**:
-The period from now until the deadline.
+The period from now until the **deadline**, or 24 h ahead without one.
 
 **Solar reserve**:
-The part of the SOC target left for expected solar to fill within the horizon, instead of charging it on the night tariff.
+The part of the **SOC target** left for the **expected solar surplus** to fill within the **horizon**, instead of charging it from the grid.
 
 ## Anti-cycling
 
@@ -103,7 +213,10 @@ The part of the SOC target left for expected solar to fill within the horizon, i
 Limiting how often charging starts and stops, as opposed to how often the current changes.
 
 **Hold time**:
-How long charging stays at minimum current after the solar surplus drops, before it stops.
+How long charging stays at the **minimum current** before it stops, once **Solar** or **SolarOnly** may no longer charge on the **solar surplus** of that moment, or the **headroom** drops below the minimum current.
+
+**Minimum current**:
+The lowest current at which the charger can charge.
 
 **Cooldown**:
 The minimum time after ha-ems stops charging before it may start again.
@@ -129,6 +242,31 @@ _Avoid_: command
 
 **Read-back**:
 The applied value a device reports after a setpoint, confirming it landed.
+
+**Expected SOC**:
+The **SOC** ha-ems expects the **vehicle at charger** to have at the **deadline**, exposed as a **fact**.
+
+**Expected ready time**:
+The time at which ha-ems expects the **vehicle at charger** to reach its **SOC target**, exposed as a **fact**.
+
+**Deadline unreachable**:
+The **fact** that is on when the **expected SOC** stays below what the active **profile** aims for, even at its **peak ceiling** and with its **time margin** used.
+
+**Decision reason**:
+The reason for a change of **charge mode**, a raise of the **peak limit** above the **peak target**, or an intervention of **peak protection** or the **fuse clamp**, with the values it rests on, exposed as a **fact**.
+
+**Stale**:
+Said of a **mapped entity** whose reading is unavailable, unknown or older than its **maximum age**.
+
+**Maximum age**:
+How long the meter or the charger may go without reporting before its reading is **stale**. The meter always has one.
+
+**Liveness**:
+The **fact** that holds when the **real-time loop** last completed a **control cycle** outside **simulation**.
+
+**Simulation**:
+ha-ems computing and exposing what it would do while it writes no **setpoint**.
+_Avoid_: shadow run, dry run
 
 **Blueprint**:
 An optional HA automation template, shipped with ha-ems, that turns facts into notifications or prompts.
