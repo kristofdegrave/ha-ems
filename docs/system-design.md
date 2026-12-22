@@ -200,6 +200,7 @@ Detail below the level of an ADR.
 | The ProtectionEngine computes the headroom and the quarter-hour budget from the household baseline the BalanceEngine gives. The facts show them as power and energy | Everything of the grid operator's peak rule stays in one Engine, and the BalanceEngine does not know the peak limit. Dividing the headroom over two flexible assets is decided when the home battery arrives |
 | Power becomes current through two settings of the charger: the voltage (default 230 V) and the number of phases (1 or 3, no default). Step 6 and step 9 use them; the fuse clamp needs neither | An error of a few percent on the voltage lands in the safety margin, and the next cycle sees it in the meter. A measured voltage can be mapped later, from the meter: the peak is measured there, and the lower voltage at the charger would give too high a current |
 | The budget test leaves the safety margin out | At a "must stop" the power of the minimum current falls away, so the house can still rise by that much for the rest of the quarter-hour |
+| The running quarter-hour average of the meter is a required mapped entity. It falls under the meter's maximum age | It follows the meter's clock, so it is what the grid operator bills. Computing it from the import counter can come later inside MeterAccess |
 | The interval of the control cycle is a setting | It is a control interval tied to the charger's validity time, not the polling of a device |
 | Liveness is recorded | At 10 s it writes 8,640 recorder rows a day. An integration cannot keep its own state out of the recorder, so the user documentation gives the exclusion. Values that change every cycle are not recorded as attributes |
 
@@ -213,6 +214,5 @@ Detail below the level of an ADR.
 | Format of the decision reason | Plan |
 | Sunset from Home Assistant's location | Plan |
 | Unplug is a plug state; unavailable or unknown is not unplug | Plan |
-| The sensor for the quarter-hour average and the meter's reporting rate | Guard |
 | Maximum age of the month peak | Guard |
 | `force_update` for discovered MQTT sensors | Guard |
