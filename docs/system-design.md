@@ -60,7 +60,7 @@ The IDesign decomposition of ha-ems ([ADR 0001](adr/0001-idesign-method.md)). Te
 | 4 | ControlManager | MeterAccess | Grid power, current per phase, quarter-hour average, since when it is stale |
 | 5 | ControlManager | ChargerAccess | Plug state, power, read-back, the last setpoint written, whether it landed, stale or not. When simulation is turned on, the ControlManager has ChargerAccess forget what it wrote |
 | 6 | ControlManager | BalanceEngine | The charger draw: the lower of the charger's power reading and the last setpoint written times the voltage; with nothing written, the reading. From it the household baseline and the solar surplus. The solar surplus is averaged over the averaging time (default 40 s) for step 7 only |
-| 7 | ControlManager | ChargeModeEngine | The current the charge mode wants. Solar rounds up to a whole ampere, SolarOnly down |
+| 7 | ControlManager | ChargeModeEngine | The current the charge mode wants, rounded down to a whole ampere |
 | 8 | ChargeModeEngine | PriceAccess | Only in Solar with solar surplus above zero and below the minimum current: the blended price against the lowest import price up to the end of the horizon |
 | 9 | ControlManager | ProtectionEngine | The lowest of the wanted current, the headroom and the fuse clamp. "Must stop" when the quarter-hour budget or the fuse no longer covers the minimum current. On a stale meter the fallback of [ADR 0007](adr/0007-safety-net-outside-ha-ems.md), in every charge mode. Fixed with "respect peak" off skips the headroom and the quarter-hour budget only |
 | 10 | ControlManager | AntiCyclingEngine | Starting and stopping as in [ADR 0008](adr/0008-two-layers-clock-and-triggers.md): the hold time, the cooldown and the start condition. Returns the setpoint, the new cycle state and the decision reason |
@@ -77,7 +77,7 @@ The IDesign decomposition of ha-ems ([ADR 0001](adr/0001-idesign-method.md)). Te
 
 | Situation | Outcome |
 |---|---|
-| Solar with 3 kW surplus on one phase at 230 V | Steps 1 to 13. Step 6 gives 3 kW, step 7 wants 14 A, step 8 is skipped, steps 9 and 10 leave it, step 11 writes it, step 13 moves liveness |
+| Solar with 3 kW surplus on one phase at 230 V | Steps 1 to 13. Step 6 gives 3 kW, step 7 wants 13 A, step 8 is skipped, steps 9 and 10 leave it, step 11 writes it, step 13 moves liveness |
 | 10 A written, the charger keeps reporting 16 A | Step 5 reports "not landed" once 16 A is no value written within the landing time. Step 13 publishes "charger not responding". Step 11 keeps writing |
 | Simulation on, later off | On: step 3 starts from an empty cycle state, step 11 is skipped and liveness does not move. ChargerAccess holds nothing written, so "charger not responding" is unknown and step 6 takes the charger's reading. Off: step 3 starts from an empty cycle state again, so no cooldown applies |
 | Profile to Manual with Fixed 16 A, "respect peak" off | The PlanManager saves the changed input and runs the planner. The planner result gets Fixed; the next cycle reads it in step 3. Step 9 applies the fuse clamp and the stale fallback only |
@@ -115,6 +115,7 @@ Detail below the level of an ADR.
 | A write succeeded when the call gave no error within its timeout and the setpoint entity shows the written value when the call returns. Liveness moves only then | Home Assistant gives no error for a missing or unavailable entity. Liveness must not move with nothing written, or the charger never falls back |
 | The cycle state starts empty at a start, at a reload and when simulation is turned on or off. Nothing of it is saved | A pause in simulation is not a stop ([ADR 0007](adr/0007-safety-net-outside-ha-ems.md)), and with a safe current above zero the charger has already undone a stop from before a restart. With a safe current of zero the car can start once sooner than the cooldown allows |
 | After a start or a reload ha-ems waits until Home Assistant has started. The planner then runs once, and only after that the setup of ha-ems starts the control clock. The planner result is not saved | The control cycle never steers on an old planner result. A mapped entity that is still missing then is stale |
+| Every charge mode rounds the wanted current down to a whole ampere | Above the minimum current nothing comes from the grid, as [ADR 0005](adr/0005-profiles-choose-charge-modes.md) says of Solar: "to the minimum current, never further". It replaces the earlier rule that Solar rounds up |
 | The interval of the control cycle is a setting | It is a control interval tied to the charger's validity time, not the polling of a device |
 | Liveness is recorded | At 10 s it writes 8,640 recorder rows a day. An integration cannot keep its own state out of the recorder, so the user documentation gives the exclusion. Values that change every cycle are not recorded as attributes |
 
