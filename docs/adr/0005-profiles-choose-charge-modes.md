@@ -14,7 +14,7 @@ A charge mode behaves the same under every profile.
 | **CapTar** | Charges as fast as the headroom allows |
 | **Off** | Does not charge |
 
-The hold time bridges a dip: a car that charges in Solar or SolarOnly and may no longer do so by the rule above stays at the minimum current for the hold time and then stops. A car handed over from another charge mode goes on only if the rule lets it charge at that moment; otherwise it stops at once.
+The hold time bridges a dip: a car that charges in Solar or SolarOnly and may no longer do so by the rule above stays at the minimum current for the hold time and then stops. A car handed over from another charge mode gets no hold time: it stops at once unless the rule lets it charge at that moment.
 
 Defaults: hold time 5 min, cooldown 2 min.
 
@@ -68,7 +68,7 @@ Under Optimized and Deadline first, for a managed vehicle whose SOC was reported
 | Guest vehicle | Under Optimized and Deadline first it charges in the configured guest mode (default CapTar), under Manual in the charge mode the user picked. ha-ems knows no SOC and no charge limit, so the car decides when charging stops. The peak limit is never raised for it |
 | Managed vehicle with no SOC entity | The guest mode at once, without the SOC wait time. The peak limit is never raised for it |
 | Managed vehicle, no SOC reported yet since plug-in | Under Optimized and Deadline first: Off for the SOC wait time (default 15 min), then the guest mode until an SOC is reported, and the peak limit is never raised meanwhile |
-| Managed vehicle with no departure time on any weekday | There is no deadline. The planner looks 24 h ahead and ranks as usual, so the expected solar surplus comes before the grid, and it takes from the grid only what is then missing to the SOC target. The catch-up rule has nothing to guard, and the peak limit is never raised |
+| Managed vehicle with no departure time on any weekday | There is no deadline. The planner looks 24 h ahead, ranks as usual with the expected solar surplus included, and takes from the grid only what is then missing to the SOC target. The catch-up rule has nothing to guard, and the peak limit is never raised |
 | The SOC goes unavailable after it was reported | The SOC is estimated ([ADR 0007](0007-safety-net-outside-ha-ems.md)) and the vehicle stays planned |
 
 The SOC wait time can be switched off per vehicle, for a source that does not report an unchanged value: the value shown at plug-in then counts. What ha-ems knows of the charge session survives a restart.
@@ -80,16 +80,16 @@ For a managed vehicle ha-ems writes the car's charge limit, under every profile 
 | Situation | Charge limit |
 |---|---|
 | Below the SOC target, or at it while charging on surplus cannot start | The SOC target |
-| At the SOC target, from the moment charging on surplus can start: under Optimized and Deadline first, or with SolarOnly picked under Manual | The solar max |
+| At or above the SOC target, from the moment charging on surplus can start: under Optimized and Deadline first, or with SolarOnly picked under Manual | The solar max |
 | Charging on surplus has then been stopped for a configured time (default 15 min), or sunset | Back to the SOC target, until charging on surplus can start again |
 | Any other charge mode under Manual | The SOC target |
 | No SOC reported in this charge session | The SOC target, never the solar max |
 
-A temporary target has priority over the table until unplug. The user sets it through the ha-ems input or on the car: a charge limit that changes without a write by ha-ems becomes the temporary target. ha-ems plans to it and no longer moves the charge limit in that charge session, so the car does not charge above it, on surplus neither, and the solar max does not apply. A change to or from unavailable or unknown is never a user change.
+A temporary target has priority over the table until unplug. The user sets it through the ha-ems input or on the car: a charge limit that changes without a write by ha-ems becomes the temporary target. One set through the input is written to the car's charge limit once. ha-ems plans to the temporary target and then leaves the charge limit alone for that charge session, so the car does not charge above it, not on surplus either, and the solar max does not apply. A change to or from unavailable or unknown is never a user change.
 
 When the charge limit cannot be written, ha-ems exposes that as a fact and stops the charger itself at the same SOC, once an SOC is known.
 
-The charge limit stays in the car as last written. It replaces what the user set before plug-in, it stays after unplug, and when ha-ems hangs or Home Assistant is down it bounds what the charger's safe current can still deliver ([ADR 0007](0007-safety-net-outside-ha-ems.md)).
+The charge limit stays in the car as last set, by ha-ems or by the user. It replaces what the user set before plug-in, it stays after unplug, and when ha-ems hangs or Home Assistant is down it bounds what the charger's safe current can still deliver ([ADR 0007](0007-safety-net-outside-ha-ems.md)).
 
 ## Decision reason
 
