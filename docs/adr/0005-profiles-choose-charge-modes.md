@@ -12,7 +12,6 @@ A charge mode behaves the same under every profile.
 | **SolarOnly** | Follows the solar surplus with no grid top-up. The hold time still applies |
 | **Fixed** | Charges at the current the user sets. "Respect peak" on: limited to the headroom. Off: only the fuse clamp applies |
 | **CapTar** | Charges as fast as the headroom allows |
-
 | **Off** | Does not charge |
 
 When the headroom is below the minimum current, CapTar and Fixed with "respect peak" on stay at the minimum current for the hold time and then stop. Peak protection may stop them at once.
