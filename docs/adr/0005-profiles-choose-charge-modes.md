@@ -12,11 +12,14 @@ A charge mode behaves the same under every profile.
 | **SolarOnly** | Follows the solar surplus with no grid top-up. The hold time still applies |
 | **Fixed** | Charges at the current the user sets. "Respect peak" on: limited to the headroom. Off: only the fuse clamp applies |
 | **CapTar** | Charges as fast as the headroom allows |
+
 | **Off** | Does not charge |
+
+When the headroom is below the minimum current, CapTar and Fixed with "respect peak" on stay at the minimum current for the hold time and then stop. Peak protection may stop them at once.
 
 ## Which charge mode applies
 
-Under Optimized and Deadline first, for a managed vehicle whose SOC was read in this charge session:
+Under Optimized and Deadline first, for a managed vehicle whose SOC was reported in this charge session:
 
 | Situation | Charge mode |
 |---|---|
@@ -30,9 +33,11 @@ The planner plans only the grid quarter-hours; the table gives the charge mode o
 
 | Other case | Behaviour |
 |---|---|
-| Manual | The charge mode the user picked holds. ha-ems applies no SOC rule, so the car stops at its own charge limit. The peak limit stays at the peak target |
-| No SOC entity, or no SOC value yet in this charge session | Under Optimized and Deadline first the vehicle charges in the configured guest mode (default CapTar) until an SOC value is read, or else until the car stops. The peak limit is never raised for it |
-| The SOC goes unavailable after a value was read | The SOC is estimated ([ADR 0007](0007-safety-net-outside-ha-ems.md)) and the vehicle stays planned |
+| Manual | The charge mode the user picked holds and nothing is planned. For a managed vehicle ha-ems still writes the car's charge limit to the SOC target, and stops the charger itself at the SOC target when that limit cannot be written (issue #5, V1 and V5). The peak limit stays at the peak target |
+| Guest vehicle, in any profile | ha-ems knows no SOC and no charge limit. The car decides when charging stops |
+| No SOC entity | Under Optimized and Deadline first the vehicle charges in the configured guest mode (default CapTar) until the car stops. The peak limit is never raised for it |
+| No SOC reported yet since plug-in | Off for the SOC wait time (default 15 min), then the guest mode until an SOC is reported. A value from before plug-in does not count. ha-ems keeps across a restart that an SOC was reported |
+| The SOC goes unavailable after it was reported | The SOC is estimated ([ADR 0007](0007-safety-net-outside-ha-ems.md)) and the vehicle stays planned |
 
 ## Profiles
 
@@ -50,7 +55,7 @@ Manual is the third profile. A fourth, Battery first, comes with the home batter
 
 ## Deadline, defaults and decision reason
 
-The deadline comes from a departure time per weekday and the "home until" date. A mapped entity can override it later.
+The deadline is the next departure time, from a departure time per weekday. With a "home until" date it is the first departure time after that day. A weekday without a departure time is skipped. A mapped entity can override the deadline later.
 
 Defaults carried over from the review in issue #5: hold time 5 min, cooldown 2 min.
 

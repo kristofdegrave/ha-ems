@@ -23,13 +23,15 @@ A mapped entity that is unavailable or unknown is stale at once. Only the meter 
 |---|---|
 | Meter | While the meter is silent but within its maximum age, the last setpoint holds. Once it is stale (at once when unavailable or unknown): minimum current, and a stop a fixed 5 min after it went stale. The first fresh reading resumes normal control; after a stop, cooldown and the start condition apply |
 | Charger | Keep writing the setpoint, expose "charger not responding" |
-| Vehicle SOC | Once a value was read in the charge session: estimate from the energy the charger delivered. Before that: guest mode ([ADR 0005](0005-profiles-choose-charge-modes.md)) |
+| Vehicle SOC | Once it was reported in the charge session: estimate from the energy the charger delivered. Before that: the SOC wait time, then guest mode ([ADR 0005](0005-profiles-choose-charge-modes.md)) |
 | Price | Last week's prices ([ADR 0006](0006-price-curve-from-all-in-entities.md)) |
 | Solar forecast | Zero sun |
 
+The fuse clamp reads the meter, so it guards only while the meter reports. With a silent meter the exposure is bounded: the last setpoint holds for at most the maximum age, and after that the charger draws at most the minimum current.
+
 ## Simulation
 
-ha-ems has a "simulation" switch. While on, ha-ems computes everything and exposes what it would do, but writes no setpoint. It is on at first setup. ha-ems saves the switch's state at every change and restores it after a restart. The switch is on when nothing can be restored. Simulation can run next to an existing controller, and two controllers never write to the same charger. Because liveness gets no new time, turning simulation on stops the heartbeat and the charger falls back to its safe current. Another controller that still drives the charger keeps its own heartbeat, so the charger does not fall back.
+ha-ems has a "simulation" switch. While on, ha-ems computes everything and exposes what it would do, but writes no setpoint. It is on at first setup. ha-ems saves the switch's state at every change and restores it after a restart. The switch is on when nothing can be restored. Simulation can run next to an existing controller, and two controllers never write to the same charger. Because liveness gets no new value, turning simulation on stops the heartbeat and the charger falls back to its safe current. Turning simulation off resumes normal control in the next cycle: it is not a stop by ha-ems, so cooldown and the start condition do not apply. Another controller that still drives the charger keeps its own heartbeat, so the charger does not fall back.
 
 ## Why
 

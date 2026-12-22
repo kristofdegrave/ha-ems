@@ -98,7 +98,10 @@ A vehicle configured in ha-ems with its own state of charge, charge limit and lo
 A vehicle at the charger that is not a managed vehicle. It has no SOC target, solar max or deadline.
 
 **Guest mode**:
-The configured **charge mode** in which a vehicle with no **SOC** value yet in its **charge session**, a **guest vehicle** included, charges under **Optimized** and **Deadline first**.
+The configured **charge mode** in which a vehicle with no **SOC** reported in its **charge session**, a **guest vehicle** included, charges under **Optimized** and **Deadline first**.
+
+**SOC wait time**:
+How long a **managed vehicle** waits without charging after plug-in for its **SOC** to be reported, before it falls to the **guest mode**.
 
 **Vehicle at charger**:
 The vehicle currently plugged into the charger: a managed vehicle or a guest vehicle.
@@ -173,7 +176,7 @@ How far below its **SOC target**, in percentage points of **SOC**, a **managed v
 The SOC above the SOC target up to which a vehicle charges from solar surplus only.
 
 **Deadline**:
-The next future departure of the vehicle at the charger.
+The next future departure of the vehicle at the charger, or the first one after its "home until" date.
 _Avoid_: departure time (that is the input the deadline comes from)
 
 **Required power**:
@@ -194,7 +197,7 @@ The part of the **SOC target** left for expected solar to fill within the **hori
 Limiting how often charging starts and stops, as opposed to how often the current changes.
 
 **Hold time**:
-How long charging stays at minimum current after the solar surplus drops, before it stops.
+How long charging stays at minimum current after the solar surplus or the **headroom** drops below it, before it stops.
 
 **Cooldown**:
 The minimum time after ha-ems stops charging before it may start again.
