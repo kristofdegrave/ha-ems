@@ -28,7 +28,7 @@ The IDesign decomposition of ha-ems ([ADR 0001](adr/0001-idesign-method.md)). Te
 | Engine | ChargeModeEngine | The current each charge mode wants. One implementation per charge mode behind one interface | A charge mode is added or its rule changes | Steer |
 | Engine | ProtectionEngine | Peak protection, the fuse clamp and the fallback on a stale meter | The grid operator's peak rule or the grid connection changes | Steer, Guard |
 | Engine | AntiCyclingEngine | Starting and stopping: hold time, cooldown and start condition | The rules for starting and stopping change | Steer, Guard |
-| ResourceAccess | MeterAccess | The meter: grid power, current per phase, quarter-hour average, month peak, and since when it is stale | Another kind of meter is mapped | Steer, Guard, Plan |
+| ResourceAccess | MeterAccess | The meter: grid power, signed current per phase, quarter-hour average, month peak, and since when it is stale | Another kind of meter is mapped | Steer, Guard, Plan |
 | ResourceAccess | ChargerAccess | The charger: setpoint, read-back and whether the setpoint landed, plug state, power, energy delivered, stale or not | Another kind of charger is mapped | Steer, Guard, Plan |
 | ResourceAccess | VehicleAccess | The vehicles: SOC, charge limit, which one is at the charger | Another kind of vehicle is mapped | Plan |
 | ResourceAccess | PriceAccess | The price curves, from the price entities and the stored week ([ADR 0006](adr/0006-price-curve-from-all-in-entities.md)) | Another price source is mapped | Plan, Steer |
@@ -55,11 +55,11 @@ The IDesign decomposition of ha-ems ([ADR 0001](adr/0001-idesign-method.md)). Te
 | Step | Caller | Called | Content |
 |---|---|---|---|
 | 1 | Control clock | ControlManager | Every 10 s by default. A tick that arrives while a cycle runs is skipped |
-| 2 | ControlManager | SettingsAccess | Simulation, minimum current, maximum current, margins, fuse rating, voltage, number of phases, hold time, cooldown, averaging time, the current of Fixed, "respect peak" |
+| 2 | ControlManager | SettingsAccess | Simulation, minimum current, maximum current, margins, fuse rating, the charger connection, hold time, cooldown, averaging time, the current of Fixed, "respect peak" |
 | 3 | ControlManager | StateAccess | The planner result and the cycle state. When simulation differs from the previous cycle, the cycle starts from an empty cycle state |
-| 4 | ControlManager | MeterAccess | Grid power, current per phase, quarter-hour average, since when it is stale |
+| 4 | ControlManager | MeterAccess | Grid power, signed current per phase, quarter-hour average, since when it is stale |
 | 5 | ControlManager | ChargerAccess | Plug state, power, read-back, the last setpoint written, whether it landed, stale or not. When simulation is turned on, the ControlManager has ChargerAccess forget what it wrote |
-| 6 | ControlManager | BalanceEngine | The charger draw: the lower of the charger's power reading and the last setpoint written times the voltage and the number of phases; with nothing written, the reading. From it the household baseline and the solar surplus. The solar surplus is averaged over the averaging time (default 40 s) for step 7 only |
+| 6 | ControlManager | BalanceEngine | The charger draw: the lower of the charger's power reading and the power of the last setpoint written on the charger connection; with nothing written, the reading. From it the household baseline and the solar surplus. The solar surplus is averaged over the averaging time (default 40 s) for step 7 only |
 | 7 | ControlManager | ChargeModeEngine | The current the charge mode wants, at most the maximum current, rounded down to a whole ampere |
 | 8 | ChargeModeEngine | PriceAccess | Only in Solar with solar surplus above zero and below the minimum current: the blended price against the lowest import price up to the end of the horizon |
 | 9 | ControlManager | ProtectionEngine | The lowest of the wanted current, the headroom and the fuse clamp. "Must stop" when the quarter-hour budget or the fuse no longer covers the minimum current. On a stale meter the fallback of [ADR 0007](adr/0007-safety-net-outside-ha-ems.md), in every charge mode. Fixed with "respect peak" off skips the headroom and the quarter-hour budget only |
@@ -78,7 +78,7 @@ The IDesign decomposition of ha-ems ([ADR 0001](adr/0001-idesign-method.md)). Te
 
 | Situation | Outcome |
 |---|---|
-| Solar with 3 kW surplus on one phase at 230 V | Steps 1 to 13. Step 6 gives 3 kW, step 7 wants 13 A, step 8 is skipped, steps 9 and 10 leave it, step 11 writes it, step 13 moves liveness |
+| Solar with 3 kW surplus, charger connection single-phase 230 V | Steps 1 to 13. Step 6 gives 3 kW, step 7 wants 13 A, step 8 is skipped, steps 9 and 10 leave it, step 11 writes it, step 13 moves liveness |
 | 10 A written, the charger keeps reporting 16 A | Step 5 reports "not landed" once 16 A is no value written within the landing time. Step 13 publishes "charger not responding". Step 11 keeps writing |
 | Simulation on, later off | On: step 3 starts from an empty cycle state, step 11 is skipped and liveness does not move. ChargerAccess holds nothing written, so "charger not responding" is unknown and step 6 takes the charger's reading. Off: step 3 starts from an empty cycle state again, so no cooldown applies |
 | Profile to Manual with Fixed 16 A, "respect peak" off | The PlanManager saves the changed input and runs the planner. The planner result gets Fixed; the next cycle reads it in step 3. Step 9 applies the fuse clamp and the stale fallback only |
@@ -101,7 +101,7 @@ Guard is steps 9 and 10 of the control cycle above. It adds no call, so the diag
 | Headroom | ProtectionEngine | A power: the peak limit minus the safety margin and the household baseline. Converted to a current for the comparison with the wanted current |
 | Quarter-hour budget | ProtectionEngine | An energy: the peak limit times 15 min, minus what the quarter-hour average says was imported so far |
 | "The budget covers the minimum current" | ProtectionEngine | The quarter-hour budget is at least what the house imports with the charger at the minimum current, times the time left in the quarter-hour. The safety margin is not counted |
-| Fuse clamp | ProtectionEngine | A current, per phase: the fuse rating minus the fuse margin and the other current on that phase, which is the meter's current less the charger draw. The charger's current is the charger draw through the voltage and the number of phases. The lowest phase counts |
+| Fuse clamp | ProtectionEngine | A current, per phase: the fuse rating minus the fuse margin and the other current on that phase, which is the meter's signed current less the charger draw. The charger's current is the charger draw through the charger connection. The lowest phase counts |
 
 Step 9 returns a limit, rounded down to a whole ampere, which of the values set it, and at most one of three signals. The first case that fits decides. "Below the minimum current" is judged on the rounded limit.
 
@@ -144,13 +144,15 @@ The first row that fits decides.
 
 ### Situations
 
-Minimum current 6 A, maximum current 32 A, one phase at 230 V, fuse rating 40 A, fuse margin 4 A, hold time 5 min, cooldown 2 min.
+Minimum current 6 A, maximum current 32 A, charger connection single-phase 230 V, fuse rating 40 A, fuse margin 4 A, hold time 5 min, cooldown 2 min.
 
 | Situation | Outcome |
 |---|---|
 | A kettle in CapTar: the budget no longer covers the minimum current | Step 9: "must stop". Row 6: zero, the cooldown starts. After the cooldown row 8 starts again once the limit is at least the minimum current and the budget covers it |
 | A microwave in CapTar: the headroom drops to 0.7 kW, which is 3 A, and the budget still covers | Step 9: 3 A. Row 10: 6 A and the hold time starts. Off after 2 min: row 7, the limit again. Still on after 5 min: row 11, zero and the cooldown |
 | The house draws 13.4 A while Fixed with "respect peak" off wants 32 A | The fuse clamp is 40 − 4 − 13.4 = 22.6 A. Step 9: 22 A. Row 7 |
+| Full sun with the car not charging: the house uses 2 A and the inverter gives 17.4 A, so the meter reports 15.4 A and 3.54 kW of export | The signed current is −15.4 A. The fuse clamp is 40 − 4 + 15.4 = 51.4 A and does not limit |
+| A single-phase charger at 16 A on L1 of a 3 x 25 A grid connection, while L2 carries 24 A | The charger's current counts on every phase: L2 gives 25 − 4 − (24 − 16) = 13 A. Step 9: 13 A, and less in each next cycle until "must stop". The charger is not on L2, so this is stricter than needed |
 | The house draws 30.5 A | The fuse clamp is 5.5 A. Step 9: 5 A and "must stop". Row 6, in every charge mode |
 | Fixed 16 A with "respect peak" off and a kettle | Step 9 skips the headroom and the budget: 16 A. Row 7. The fuse clamp and "stale" still apply |
 | The meter is silent for 25 s at a maximum age of 90 s | Step 9: "no new reading" in each cycle without a report since the one before. Row 5: the setpoint of the previous cycle |
@@ -202,9 +204,10 @@ Detail below the level of an ADR.
 | ha-ems does not recognise a car that stops by itself. It keeps writing the setpoint of the charge mode | The setpoint stays within the headroom and the fuse clamp, so a car that draws again fits. It replaces the earlier rule that ha-ems does not raise the current for such a car |
 | The maximum current is a setting of the charger (default 16 A), next to the minimum current (default 6 A). Step 7 caps what every charge mode wants at it, and the current of Fixed runs from the minimum current to the maximum current. A saved current of Fixed outside that range goes to the nearest bound when ha-ems loads, and the config flow refuses a minimum current above the maximum current | The fuse clamp and the headroom do not know what the charger can carry: an Alfen charges above 16 A only with a licence. A current of Fixed below the minimum current would get the hold time of row 10 and then never charge |
 | The fuse margin is a setting in amperes, default 4 A. It covers the meter's error and what switches on between two control cycles. A larger jump can put the house above the fuse rating until the first control cycle after the meter's next report | A margin as large as the largest appliance would cost kilowatts of charging every night, and a breaker carries a short overshoot. 4 A instead of the 2 A of smart-charging: with the peak limit in force the house rarely comes that close to the fuse, so the extra margin costs little |
+| Per phase the meter is three mapped entities: the current, the import power and the export power. MeterAccess gives the current a minus sign when the export power is the higher of the two. All three fall under the meter's maximum age | A DSMR meter reports the current per phase unsigned and the power per phase in two entities, one for each direction ([ADR 0007](adr/0007-safety-net-outside-ha-ems.md)) |
 | The default maximum age of the meter stays 90 s ([ADR 0007](adr/0007-safety-net-outside-ha-ems.md)). For a meter entity that is written every second, the user documentation advises one control cycle (10 s) | Within the maximum age the last setpoint holds with no fuse clamp, so a short value shortens the blind time. A false stale costs little: the minimum current until the first fresh reading, and no stop. 90 s stays the default because some sources write only every 30 s |
 | The ProtectionEngine computes the headroom and the quarter-hour budget from the household baseline the BalanceEngine gives. The facts show them as power and energy | Everything of the grid operator's peak rule stays in one Engine, and the BalanceEngine does not know the peak limit. Dividing the headroom over two flexible assets is decided when the home battery arrives |
-| Power becomes current through two settings of the charger: the voltage (default 230 V) and the number of phases (1 or 3, no default). Steps 6, 7 and 9 use them | An error of a few percent on the voltage lands in the safety margin, and the next cycle sees it in the meter. A measured voltage can be mapped later, from the meter: the peak is measured there, and the lower voltage at the charger would give too high a current |
+| Power becomes current through one setting of the charger, the charger connection: single-phase 230 V or three-phase 400 V, named by its voltage (no default). Power is the current times 230 V or times √3 x 400 V. Steps 6, 7 and 9 use it. The description of the field in the config flow says that a 3 x 230 V grid without neutral is not supported ([ADR 0007](adr/0007-safety-net-outside-ha-ems.md)) | The voltage is fixed by the charger connection, so no combination of settings can contradict itself. An error of a few percent on the voltage lands in the safety margin, and the next cycle sees it in the meter. A measured voltage can be mapped later, from the meter: the peak is measured there, and the lower voltage at the charger would give too high a current. A single-phase charger on a three-phase grid is set as single-phase 230 V |
 | The budget test leaves the safety margin out | At a "must stop" the power of the minimum current falls away, so the house can still rise by that much for the rest of the quarter-hour |
 | The running quarter-hour average of the meter is a required mapped entity. It falls under the meter's maximum age | It follows the meter's clock, so it is what the grid operator bills. Computing it from the import counter can come later inside MeterAccess |
 | ha-ems does not check `force_update` on the meter. For a discovered MQTT sensor it comes from the device's discovery payload, which the user documentation says | Home Assistant gives no supported way to read that setting of another integration. A meter that drops unchanged values goes stale, and the fallback is the cautious side |
