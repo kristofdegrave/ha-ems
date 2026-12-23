@@ -15,7 +15,7 @@
 |---|---|
 | Want | The current the charge mode wants, without limits or timers |
 | Limit | The lowest of that current, the headroom and the fuse clamp. "Must stop" when the quarter-hour budget or the fuse no longer covers the minimum current. On a stale meter the fallback of ADR 0007 |
-| Start and stop | Applies the hold time of [ADR 0005](0005-profiles-choose-charge-modes.md) when the current falls below the minimum current, and stops at once on "must stop". After a stop by ha-ems the cooldown and the start condition apply. Gives the decision reason |
+| Start and stop | Applies the hold time of [ADR 0005](0005-profiles-choose-charge-modes.md) when the current falls below the minimum current, and stops at once on "must stop". After a stop by ha-ems the cooldown and the start condition apply. ha-ems charges when the setpoint of the previous control cycle was above zero; the power the charger draws plays no part. Gives the decision reason |
 
 ## Why
 
@@ -41,4 +41,5 @@
 - **A message from the planner to the real-time loop.** Rejected: the control cycle would get a second trigger.
 - **One Manager for both layers.** Rejected: planning and steering are two sequences with their own pace.
 - **Limits first, then one step that picks the current and decides on stopping.** Not chosen: the charge mode would also carry the timers.
+- **Charging judged on the power the charger draws.** Rejected: a car that has not started drawing yet would flip between holding and zero.
 - **The charge mode decides, protection clamps last.** Rejected: a stop by peak protection would start no cooldown and expose no decision reason.
