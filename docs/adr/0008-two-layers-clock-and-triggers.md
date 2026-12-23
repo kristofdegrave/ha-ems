@@ -13,7 +13,7 @@
 
 | Step | Task |
 |---|---|
-| Want | The current the charge mode wants, without limits or timers |
+| Want | The current the charge mode wants, at most the charger's maximum current, without the limits of the next step or timers |
 | Limit | The lowest of that current, the headroom and the fuse clamp. "Must stop" when the quarter-hour budget or the fuse no longer covers the minimum current. On a stale meter the fallback of ADR 0007 |
 | Start and stop | Applies the hold time of [ADR 0005](0005-profiles-choose-charge-modes.md) when the current falls below the minimum current, and stops at once on "must stop". After a stop by ha-ems the cooldown and the start condition apply. Gives the decision reason |
 
