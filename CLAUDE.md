@@ -21,7 +21,7 @@ Both pre-PR reviews check changes against this section.
 - ha-ems is a HACS custom integration in Python. Integration code and tests follow the `ha-integration-knowledge` skill, and the quality scale rules are checked with `ha-quality-scale-verify`.
 - Home Assistant YAML config (examples, test configuration) follows the `home-assistant-best-practices` skill: reference entities by `entity_id`, prefer native triggers, conditions and helpers over Jinja templates.
 - Every new domain term lands in GLOSSARY.md in the same PR that introduces it.
-- A choice between real alternatives (architecture, integration, control strategy) gets an ADR in `docs/adr/`, numbered `NNNN-<slug>.md`. Which component carries a task is decided in the system design, not in an ADR.
+- A choice between real alternatives (architecture, integration, control strategy) gets an ADR in `docs/adr/`, numbered `NNNN-<slug>.md`.
 - Components follow the IDesign layers and call rules ([ADR 0001](docs/adr/0001-idesign-method.md)).
 - ha-ems sends no notifications and holds no device code. It exposes facts, owns inputs and writes setpoints with read-back ([ADR 0002](docs/adr/0002-system-boundary.md)).
 - The process rules in [ADR 0001](docs/adr/0001-idesign-method.md#process) apply: fixed document set, findings stay code issues, done = seen running, lean writing.
