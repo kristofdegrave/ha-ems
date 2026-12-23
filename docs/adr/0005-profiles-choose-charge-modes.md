@@ -10,15 +10,19 @@ A charge mode behaves the same under every profile.
 |---|---|
 | **Solar** | Follows the solar surplus. With surplus below the minimum current it tops up from the grid to the minimum current, never further, and only while the blended price is below the lowest import price still to come within the horizon. With no surplus at all it does not charge |
 | **SolarOnly** | Follows the solar surplus with no grid top-up. With surplus below the minimum current it does not charge |
-| **Fixed** | Charges at the current the user sets. "Respect peak" on: limited to the headroom. Off: only the fuse clamp and the fallback on a stale meter apply |
+| **Fixed** | Charges at the current the user sets, from the minimum current to the maximum current. "Respect peak" on: limited to the headroom. Off: only the fuse clamp and the fallback on a stale meter apply |
 | **CapTar** | Charges as fast as the headroom allows |
 | **Off** | Does not charge |
 
-The hold time bridges a dip: a car that charges in Solar or SolarOnly and may no longer do so by the rule above stays at the minimum current for the hold time and then stops. A car handed over from another charge mode gets no hold time: it stops at once unless the rule lets it charge at that moment.
+The hold time bridges a dip: a car that charges in Solar or SolarOnly and may no longer do so by the rule above stays at the minimum current for the hold time and then stops.
 
-Defaults: hold time 5 min, cooldown 2 min.
+The minimum current and the maximum current are settings of the charger. No charge mode asks for more than the maximum current.
+
+Defaults: hold time 5 min, cooldown 2 min, minimum current 6 A, maximum current 16 A.
 
 When the headroom is below the minimum current, CapTar and Fixed with "respect peak" on stay at the minimum current for the hold time and then stop. Peak protection stops any charge mode it guards at once when the quarter-hour budget no longer covers the minimum current until the quarter-hour ends.
+
+A change of charge mode ends a running hold time and gives no new one: the car stops at once unless the new charge mode lets it charge at that moment.
 
 ## Profiles
 
@@ -110,4 +114,7 @@ Every change of charge mode, every raise of the peak limit above the peak target
 - **Solar first profile**, which ignores the forecast and bets on sun. Dropped: it only beats Optimized when the forecast is far too low. It replaces "Maximum solar" from issue #5.
 - **A full optimiser now.** Deferred until several flexible assets compete.
 - **A configured grid share.** Rejected: a fixed share refuses charging that is cheaper than the night. The prices decide whether the grid share is allowed.
+- **A hold time of its own after a change to CapTar or Fixed.** Rejected: one rule covers every change of charge mode, and the charge mode changes too seldom for the saved stop to matter.
+- **A current of Fixed below the minimum current.** Rejected: the charger cannot charge below its minimum current, so such a Fixed would never charge.
+- **Bounds of their own for the current of Fixed.** Rejected: the limits of the charger hold for every charge mode.
 - **Off outside the planned quarter-hours.** Rejected: unexpected surplus would go to the grid.

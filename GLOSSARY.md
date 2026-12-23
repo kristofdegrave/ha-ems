@@ -133,7 +133,7 @@ The **charge mode** that follows the **solar surplus** and tops up from the grid
 The **charge mode** that follows the **solar surplus** with no grid top-up outside the **hold time**.
 
 **Fixed**:
-The **charge mode** that charges at a current the user sets.
+The **charge mode** that charges at a current the user sets, from the **minimum current** to the **maximum current**.
 
 **Respect peak**:
 The **input** of **Fixed** that says whether it stays within the **headroom**. When off, only the **fuse clamp** and the fallback on a **stale** meter limit it.
@@ -238,6 +238,9 @@ How long charging stays at the **minimum current** before it stops, once **Solar
 
 **Minimum current**:
 The lowest current at which the charger can charge.
+
+**Maximum current**:
+The highest current at which the charger can charge. No **charge mode** asks for more.
 
 **Cooldown**:
 The minimum time after ha-ems stops charging before it may start again.
