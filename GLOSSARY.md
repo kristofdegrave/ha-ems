@@ -101,7 +101,7 @@ A device whose power ha-ems steers, such as the charger or the home battery.
 _Avoid_: load, consumer
 
 **Charger connection**:
-How the charger is connected: single-phase 230 V, three-phase 230 V or three-phase 400 V, named by its voltage. It turns a current into a power.
+How the charger is connected: single-phase 230 V or three-phase 400 V, named by its voltage. It turns a current into a power.
 _Avoid_: number of phases, voltage as a setting
 
 **Managed vehicle**:

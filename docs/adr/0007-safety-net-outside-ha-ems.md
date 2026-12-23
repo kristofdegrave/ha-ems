@@ -31,6 +31,8 @@ A mapped entity that is unavailable or unknown is stale at once. Only the meter 
 
 The fuse clamp reads the meter, so it guards only while the meter reports. With a silent meter the exposure is bounded: the last setpoint holds for at most the maximum age, and after that the charger draws at most the minimum current.
 
+A 3 x 230 V grid without neutral is not supported. A meter on such a grid reports no usable power per phase, and some report no current on one phase, so the fuse clamp cannot guard it.
+
 ## Simulation
 
 ha-ems has a "simulation" switch. While on, ha-ems computes everything and exposes what it would do, but writes no setpoint. It is on at first setup. ha-ems saves the switch's state at every change and restores it after a restart. The switch is on when nothing can be restored. Simulation can run next to an existing controller, and two controllers never write to the same charger. Because liveness gets no new value, turning simulation on stops the heartbeat and the charger falls back to its safe current. Turning simulation off resumes normal control in the next control cycle: the pause during simulation is not a stop by ha-ems, so the cooldown does not apply. Another controller that still drives the charger keeps its own heartbeat, so the charger does not fall back.
