@@ -152,6 +152,7 @@ Minimum current 6 A, maximum current 32 A, one phase at 230 V, fuse rating 40 A,
 | A microwave in CapTar: the headroom drops to 0.7 kW, which is 3 A, and the budget still covers | Step 9: 3 A. Row 10: 6 A and the hold time starts. Off after 2 min: row 7, the limit again. Still on after 5 min: row 11, zero and the cooldown |
 | The house draws 13.4 A while Fixed with "respect peak" off wants 32 A | The fuse clamp is 40 − 4 − 13.4 = 22.6 A. Step 9: 22 A. Row 7 |
 | Full sun with the car not charging: the house uses 2 A and the inverter gives 17.4 A, so the meter reports 15.4 A and 3.54 kW of export | The signed current is −15.4 A. The fuse clamp is 40 − 4 + 15.4 = 51.4 A and does not limit |
+| A one-phase charger at 16 A on L1 of a 3 x 25 A connection, while L2 carries 24 A | The charger's current counts on every phase: L2 gives 25 − 4 − (24 − 16) = 13 A. Step 9: 13 A, and less in each next cycle until "must stop". The charger is not on L2, so this is stricter than needed |
 | The house draws 30.5 A | The fuse clamp is 5.5 A. Step 9: 5 A and "must stop". Row 6, in every charge mode |
 | Fixed 16 A with "respect peak" off and a kettle | Step 9 skips the headroom and the budget: 16 A. Row 7. The fuse clamp and "stale" still apply |
 | The meter is silent for 25 s at a maximum age of 90 s | Step 9: "no new reading" in each cycle without a report since the one before. Row 5: the setpoint of the previous cycle |
