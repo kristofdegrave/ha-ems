@@ -144,7 +144,7 @@ The first row that fits decides.
 
 ### Situations
 
-Minimum current 6 A, maximum current 32 A, one phase at 230 V, fuse rating 40 A, fuse margin 4 A, hold time 5 min, cooldown 2 min.
+Minimum current 6 A, maximum current 32 A, charger connection single-phase 230 V, fuse rating 40 A, fuse margin 4 A, hold time 5 min, cooldown 2 min.
 
 | Situation | Outcome |
 |---|---|
