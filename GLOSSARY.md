@@ -53,8 +53,11 @@ The stationary battery that stores and releases energy for the house.
 
 ## Peak and fuse
 
+**Quarter-hour average**:
+The average import power over one quarter-hour of the grid operator. While the quarter-hour runs, it is the energy imported so far divided by the whole quarter-hour, so it starts at zero and climbs.
+
 **Month peak**:
-The highest quarter-hour average import of the current month.
+The highest **quarter-hour average** of the current month.
 
 **Peak floor**:
 The configured minimum of the **peak target**, never under the 2.5 kW the grid operator always bills.
@@ -87,12 +90,15 @@ The power drawn by everything in the house that is not a **flexible asset**.
 **Headroom**:
 The power left for the **flexible assets**: the **peak limit** minus the **safety margin** and the **household baseline**. One value for the whole house.
 
+**Fuse rating**:
+The current the main fuse of the grid connection is rated for: one value, which holds for each phase.
+
 **Fuse clamp**:
 The hard, instantaneous limit on the grid connection current, above every profile.
 _Avoid_: fuse protection
 
 **Fuse margin**:
-The current the **fuse clamp** keeps free under the fuse rating, set apart from the **safety margin**.
+The current the **fuse clamp** keeps free under the **fuse rating**, set apart from the **safety margin**.
 
 ## Assets and vehicles
 
