@@ -53,8 +53,11 @@ The stationary battery that stores and releases energy for the house.
 
 ## Peak and fuse
 
+**Quarter-hour average**:
+The average import power over one quarter-hour of the grid operator. While the quarter-hour runs, it is the energy imported so far divided by the whole quarter-hour, so it starts at zero and climbs.
+
 **Month peak**:
-The highest quarter-hour average import of the current month.
+The highest **quarter-hour average** of the current month.
 
 **Peak floor**:
 The configured minimum of the **peak target**, never under the 2.5 kW the grid operator always bills.
