@@ -4,7 +4,7 @@ ha-ems applies the fuse clamp and peak protection in every control cycle, but it
 
 | Layer | Owner | Behaviour |
 |---|---|---|
-| Fuse clamp | ha-ems | Per phase, in every charge mode: the charger gets at most the fuse rating minus the other current on that phase minus a fuse margin, configured separately from the safety margin. The current on a phase is the one the meter measures, with its direction from the import and export power of that phase: export counts as negative. The charger gets one current for all its phases, so the busiest phase decides, also for a one-phase charger on a three-phase connection: its current counts on every phase |
+| Fuse clamp | ha-ems | Per phase, in every charge mode: the charger gets at most the fuse rating minus the other current on that phase minus a fuse margin, configured separately from the safety margin. The current on a phase is the one the meter measures, with its direction from the import and export power of that phase: export counts as negative. The charger gets one current for all its phases, so the busiest phase decides, also for a single-phase charger on a three-phase grid connection: its current counts on every phase |
 | Liveness | ha-ems | A fact holds the time of the last control cycle outside simulation. Every such cycle first writes its setpoint and then gives the fact a new value, never the same value twice. The cycle interval is at least one second and well below the charger's validity time. The liveness fact is unknown until the first such cycle after a start or reload, and it is not restored |
 | Heartbeat | HA config | Forwards the setpoint to the charger each time the liveness fact gets a new value, and never on a change of the setpoint entity alone. A change to or from unknown or unavailable forwards nothing. The setpoint entity must show the written value as soon as the write returns, as an `input_number` does |
 | Safe current | Charger | When the setpoint is not renewed within the validity time, the charger falls back to its safe current |
@@ -47,5 +47,5 @@ ha-ems has a "simulation" switch. While on, ha-ems computes everything and expos
 - **Heartbeat inside ha-ems.** Rejected: it is device code.
 - **The meter's current per phase as it is, without direction.** Rejected: a DSMR meter reports it unsigned, so export would count as load and the fuse clamp would shrink as export grows.
 - **A current computed from the power per phase.** Rejected: the fuse carries the measured current, and a computed one is off by the voltage and the power factor.
-- **A setting for the phase of a one-phase charger.** Not chosen: counting its current on every phase is on the safe side and needs no setting. It is stricter than needed when another phase is the busiest.
+- **A setting for the phase of a single-phase charger.** Not chosen: counting its current on every phase is on the safe side and needs no setting. It is stricter than needed when another phase is the busiest.
 - **Requiring a signed current.** Rejected: a DSMR meter has none, and a template is no meter.
