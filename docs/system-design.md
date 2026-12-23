@@ -165,7 +165,7 @@ Minimum current 6 A, maximum current 32 A, one phase at 230 V, fuse rating 40 A,
 | The car is unplugged at 08:00:00 and another is plugged in at 08:00:40 | Row 1 until 08:00:40. Then an empty cycle state: no cooldown runs |
 | A cloud in Solar at 13:00:00 | Row 10: 6 A to 13:05:00. Then row 11: zero, and the cooldown runs to 13:07:00. Row 8 when the surplus is back after that |
 | The planner goes from CapTar to Solar with no surplus | The charge mode differs from the previous cycle. Row 11: zero, in the first cycle with a new reading |
-| Solar holds 6 A in its hold time when the user picks CapTar; the headroom is 1.25 kW, which is 5 A, and the budget covers | The charge mode differs from the previous cycle, so the hold time ends. Row 11: zero, and the cooldown starts. After the cooldown row 8, once the limit is at least the minimum current |
+| Solar holds 6 A in its hold time when the user picks CapTar; the headroom is 1.25 kW, which is 5 A, and the budget covers | The charge mode differs from the previous cycle, so the hold time ends. Row 11: zero, and the cooldown starts. After the cooldown row 8, once the limit is at least the minimum current and the budget covers it |
 | 14:13:30, the cooldown is over, the budget does not cover the minimum current | Step 9: "must stop". Row 6: zero. In the new quarter-hour row 8, once the budget covers the minimum current |
 | 6 A was written 10 s ago, the car does not draw yet, and the headroom dips | ha-ems charges, since the previous setpoint was 6 A. Row 10 |
 | The car stopped by itself and the solar surplus dips | The same: row 10, then row 11 and the cooldown. The car drew nothing, so it costs nothing |
