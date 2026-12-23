@@ -87,6 +87,9 @@ The power drawn by everything in the house that is not a **flexible asset**.
 **Headroom**:
 The power left for the **flexible assets**: the **peak limit** minus the **safety margin** and the **household baseline**. One value for the whole house.
 
+**Fuse rating**:
+The current the main fuse of the grid connection is rated for, per phase. The **fuse clamp** keeps the grid connection current under it.
+
 **Fuse clamp**:
 The hard, instantaneous limit on the grid connection current, above every profile.
 _Avoid_: fuse protection
