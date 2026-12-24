@@ -106,6 +106,10 @@ The current the **fuse clamp** keeps free under the **fuse rating**, set apart f
 A device whose power ha-ems steers, such as the charger or the home battery.
 _Avoid_: load, consumer
 
+**Charger connection**:
+How the charger is connected: single-phase 230 V or three-phase 400 V, named by its voltage. It turns a current into a power.
+_Avoid_: number of phases, voltage as a setting
+
 **Managed vehicle**:
 A vehicle configured in ha-ems with its own location and, where the car provides them, **SOC** and **charge limit**.
 
