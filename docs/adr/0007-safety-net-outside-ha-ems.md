@@ -19,12 +19,13 @@ Heartbeat, validity time and safe current are the charger's own terms, not ha-em
 
 ## Stale readings
 
-A mapped entity that is unavailable or unknown is stale at once. Only the meter and the charger also have a maximum age, measured from their last report (`last_reported`, not the last change) and configured with the mapping (default 90 s for the meter and 180 s for the charger; as guidance, at least twice the source's reporting interval). The meter is stale as soon as one of its mapped entities is. The maximum age can be switched off for the charger, which may report only when its value changes, and never for the meter. The meter must be a source that reports an unchanged value too: it is mapped to the entity its device integration writes, not to a template or helper derived from it. Some integrations drop an unchanged value unless `force_update` is set on the source: MQTT and ESPHome sensors need it. A source that cannot is not usable as the meter. A price or a forecast can hold for hours and is never stale by age. ha-ems falls back to the cautious side and exposes the fallback as a fact.
+A mapped entity that is unavailable or unknown is stale at once. Only the meter and the charger also have a maximum age, measured from their last report (`last_reported`, not the last change) and configured with the mapping (default 90 s for the meter and 180 s for the charger; as guidance, at least twice the source's reporting interval). The meter is stale as soon as one of its mapped entities is. The month peak is not one of them: only the planner reads it, and it is never stale by age. The maximum age can be switched off for the charger, which may report only when its value changes, and never for the meter. The meter must be a source that reports an unchanged value too: it is mapped to the entity its device integration writes, not to a template or helper derived from it. Some integrations drop an unchanged value unless `force_update` is set on the source: MQTT and ESPHome sensors need it. A source that cannot is not usable as the meter. A price or a forecast can hold for hours and is never stale by age. ha-ems falls back to the cautious side and exposes the fallback as a fact.
 
 | Mapped entity | Fallback |
 |---|---|
 | Meter | While the meter is silent but within its maximum age, the last setpoint holds. Once it is stale (at once when unavailable or unknown): at most the minimum current, a stopped charger stays stopped, and a stop a fixed 5 min after it went stale. The first fresh reading resumes normal control; after a stop, cooldown and the start condition apply |
 | Charger | Keep writing the setpoint, expose "charger not responding" |
+| Month peak | The last value read in the current calendar month. Without one, the peak target is the peak floor and the peak ceiling its configured maximum ([ADR 0004](0004-objective-and-peak-policy.md)) |
 | Vehicle SOC | Once it was reported in the charge session: estimate from the energy the charger delivered. Before that: the SOC wait time, then guest mode ([ADR 0005](0005-profiles-choose-charge-modes.md)) |
 | Price | Last week's prices ([ADR 0006](0006-price-curve-from-all-in-entities.md)) |
 | Solar forecast | Zero sun |
@@ -50,4 +51,6 @@ ha-ems has a "simulation" switch. While on, ha-ems computes everything and expos
 - **The meter's current per phase as it is, without direction.** Rejected: a DSMR meter reports it unsigned, so export would count as load and the fuse clamp would shrink as export grows.
 - **A current computed from the power per phase.** Rejected: the fuse carries the measured current, and a computed one is off by the voltage and the power factor.
 - **A setting for the phase of a single-phase charger.** Not chosen: counting its current on every phase is on the safe side and needs no setting. It is stricter than needed when another phase is the busiest.
+- **The month peak as one of the meter's entities.** Rejected: a value only the planner reads would stop charging 5 min after it went unavailable.
+- **The last month peak read, whatever its month.** Rejected: in a new month it would let the house set last month's peak again.
 - **Requiring a signed current.** Rejected: a DSMR meter has none, and a template is no meter.
