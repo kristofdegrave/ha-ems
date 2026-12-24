@@ -25,6 +25,7 @@ A mapped entity that is unavailable or unknown is stale at once. Only the meter 
 |---|---|
 | Meter | While the meter is silent but within its maximum age, the last setpoint holds. Once it is stale (at once when unavailable or unknown): at most the minimum current, a stopped charger stays stopped, and a stop a fixed 5 min after it went stale. The first fresh reading resumes normal control; after a stop, cooldown and the start condition apply |
 | Charger | Keep writing the setpoint, expose "charger not responding" |
+| Month peak | The last value read in the current calendar month. Without one, the peak target is the peak floor and the peak ceiling its configured maximum ([ADR 0004](0004-objective-and-peak-policy.md)) |
 | Vehicle SOC | Once it was reported in the charge session: estimate from the energy the charger delivered. Before that: the SOC wait time, then guest mode ([ADR 0005](0005-profiles-choose-charge-modes.md)) |
 | Price | Last week's prices ([ADR 0006](0006-price-curve-from-all-in-entities.md)) |
 | Solar forecast | Zero sun |
@@ -51,4 +52,5 @@ ha-ems has a "simulation" switch. While on, ha-ems computes everything and expos
 - **A current computed from the power per phase.** Rejected: the fuse carries the measured current, and a computed one is off by the voltage and the power factor.
 - **A setting for the phase of a single-phase charger.** Not chosen: counting its current on every phase is on the safe side and needs no setting. It is stricter than needed when another phase is the busiest.
 - **The month peak as one of the meter's entities.** Rejected: a value only the planner reads would stop charging 5 min after it went unavailable.
+- **The last month peak read, whatever its month.** Rejected: in a new month it would let the house set last month's peak again.
 - **Requiring a signed current.** Rejected: a DSMR meter has none, and a template is no meter.
