@@ -224,4 +224,3 @@ Detail below the level of an ADR.
 | Format of the decision reason | Plan |
 | Sunset from Home Assistant's location | Plan |
 | Unplug is a plug state; unavailable or unknown is not unplug | Plan |
-| Maximum age of the month peak | Plan |
