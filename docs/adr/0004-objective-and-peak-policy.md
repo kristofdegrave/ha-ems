@@ -4,7 +4,7 @@ ha-ems minimises the energy cost of the house. Two limits are hard for the plann
 
 | Limit | Value | Who may exceed it |
 |---|---|---|
-| **Fuse clamp** | Configured per phase | Nobody, while the meter reports ([ADR 0007](0007-safety-net-outside-ha-ems.md)) |
+| **Fuse clamp** | The fuse rating minus the fuse margin, per phase | Nobody, while the meter reports ([ADR 0007](0007-safety-net-outside-ha-ems.md)) |
 | **Peak ceiling** | The configured maximum (default 4 kW), or the month peak when that is already higher. Deadline first has a configured maximum of its own, by default equal to this one, and the month peak replaces it in the same way | Only the Fixed charge mode, when the user turns "respect peak" off |
 | **Peak target** | The month peak, at least the peak floor (default and minimum 2.5 kW) | The deadline, up to the peak ceiling. Fixed, when the user turns "respect peak" off |
 
