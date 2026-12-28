@@ -19,4 +19,5 @@ With peak protection on, the config flow refuses a configuration without a mappe
 - **No setting: no quarter-hour average mapped means no peak protection.** Rejected: a forgotten mapping would silently remove the protection.
 - **An input, a switch owned by ha-ems.** Rejected: nothing can demand the mapped entities when it is turned on, and an automation or a wrong tap would silently remove the protection.
 - **The control cycle unchanged, with a peak limit without bound from the planner.** Rejected: the control cycle would still read the quarter-hour average, so its mapping would stay required.
+- **A configured power limit for the house while peak protection is off.** Deferred: it would be a third limit next to the fuse clamp and peak protection. Until then a lower fuse rating limits the house, per phase.
 - **Off by default.** Rejected: a user with a billed month peak who skips the setting would be unprotected without knowing it.
