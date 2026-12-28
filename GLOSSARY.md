@@ -79,7 +79,7 @@ The power kept free under the **peak limit** to absorb sudden rises of the **hou
 The energy the house may still import in the current quarter-hour of the grid operator without exceeding the **peak limit**.
 
 **Peak protection**:
-Keeping every quarter-hour within the **peak limit** by steering the **flexible assets**. **Fixed** with **respect peak** off is exempt.
+Keeping every quarter-hour within the **peak limit** by steering the **flexible assets**. A setting turns it off for a grid connection whose **month peak** is not billed. **Fixed** with **respect peak** off is exempt.
 
 **Charger draw**:
 The power the charger takes now, as ha-ems counts it: never more than the **setpoint** allows.
