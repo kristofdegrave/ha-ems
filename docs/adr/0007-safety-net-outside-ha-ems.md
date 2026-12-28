@@ -25,7 +25,7 @@ A mapped entity that is unavailable or unknown is stale at once. Only the meter 
 |---|---|
 | Meter | While the meter is silent but within its maximum age, the last setpoint holds. Once it is stale (at once when unavailable or unknown): at most the minimum current, a stopped charger stays stopped, and a stop a fixed 5 min after it went stale. The first fresh reading resumes normal control; after a stop, cooldown and the start condition apply |
 | Charger | Keep writing the setpoint, expose "charger not responding" |
-| Month peak | The last value read in the current calendar month. Without one, the peak target is the peak floor and the peak ceiling its configured maximum ([ADR 0004](0004-objective-and-peak-policy.md)) |
+| Month peak | The last value reported in the current calendar month, in Home Assistant's time zone. Without one, the peak target is the peak floor and the peak ceiling its configured maximum ([ADR 0004](0004-objective-and-peak-policy.md)) |
 | Vehicle SOC | Once it was reported in the charge session: estimate from the energy the charger delivered. Before that: the SOC wait time, then guest mode ([ADR 0005](0005-profiles-choose-charge-modes.md)) |
 | Price | Last week's prices ([ADR 0006](0006-price-curve-from-all-in-entities.md)) |
 | Solar forecast | Zero sun |
