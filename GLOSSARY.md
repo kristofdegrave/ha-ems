@@ -172,7 +172,7 @@ _Avoid_: Cheapest
 The **profile**, to come with the **home battery**, that gives it the **solar surplus** before the car.
 
 **Catch-up rule**:
-The rule that waiting for sun is allowed only while the grid can still deliver the missing energy under the **peak target**: before the **deadline** in **Optimized**, before the **deadline** minus the **time margin** in **Deadline first**.
+The rule that waiting for sun is allowed only while the grid can still deliver the missing energy under the **peak target**: before the **deadline** in **Optimized**, before the **deadline** minus the **time margin** in **Deadline first**. With **peak protection** off it counts with the current the user set for **Fixed**.
 
 **Planner**:
 The slow layer of ha-ems, which sets the **charge mode** as the active **profile** directs, by planning the quarter-hours of the **horizon** that charge from the grid.
