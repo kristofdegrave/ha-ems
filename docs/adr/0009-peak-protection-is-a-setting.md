@@ -9,7 +9,7 @@ With peak protection on, the config flow refuses a configuration without a mappe
 | Config flow | Asks for neither the quarter-hour average nor the month peak |
 | CapTar | Does not exist: without peak protection there is no headroom to follow |
 | Fixed | The input "respect peak" does not exist. Only the fuse clamp and the fallback on a stale meter limit Fixed |
-| Planner | Where [ADR 0005](0005-profiles-choose-charge-modes.md) gives CapTar, a quarter-hour chosen for the grid and below the SOC floor, the planner gives Fixed, at the current the user set for Fixed |
+| Planner | Fixed stands wherever [ADR 0005](0005-profiles-choose-charge-modes.md) gives CapTar: in a quarter-hour chosen for the grid, below the SOC floor, and as the default of the guest mode. It charges at the current the user set for Fixed |
 | Control cycle | Skips the headroom and the quarter-hour budget in every charge mode. The fuse clamp and the fallback on a stale meter ([ADR 0007](0007-safety-net-outside-ha-ems.md)) are unchanged. There is no start condition: after a stop only the cooldown applies. A quarter-hour boundary plays no part |
 
 ## Why
