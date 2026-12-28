@@ -8,7 +8,7 @@ With peak protection on, the config flow refuses a configuration without a mappe
 |---|---|
 | Config flow | Asks for neither the quarter-hour average nor the month peak |
 | Settings, inputs and facts | One that serves only peak protection does not exist |
-| CapTar | Does not exist: without peak protection there is no headroom to follow. A saved CapTar, as the charge mode chosen under Manual or as the guest mode, becomes Fixed when ha-ems loads |
+| CapTar | Does not exist: without peak protection there is no headroom to follow. A saved CapTar, as the charge mode chosen under Manual or as the guest mode, becomes Fixed when ha-ems loads, and stays Fixed when peak protection is turned on again |
 | Fixed | The input "respect peak" does not exist. Only the fuse clamp and the fallback on a stale meter limit Fixed |
 | Planner | Fixed stands wherever [ADR 0005](0005-profiles-choose-charge-modes.md) gives CapTar: in a quarter-hour chosen for the grid, below the SOC floor, and as the default of the guest mode. It charges at the current the user set for Fixed, which the planner never raises. When the SOC target cannot be reached, both profiles use every quarter-hour up to the deadline minus the time margin, then the time margin. The target margin plays no part: "deadline unreachable" is on in both profiles when the car ends below the SOC target. The catch-up rule counts with the current the user set for Fixed |
 | Control cycle | Skips the headroom and the quarter-hour budget in every charge mode. The fuse clamp and the fallback on a stale meter ([ADR 0007](0007-safety-net-outside-ha-ems.md)) are unchanged. There is no start condition: after a stop only the cooldown applies. A quarter-hour boundary plays no part |
