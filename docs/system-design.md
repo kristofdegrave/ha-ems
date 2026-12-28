@@ -115,7 +115,7 @@ Step 9 returns a limit, rounded down to a whole ampere, which of the values set 
 | Any other case | The lowest of the wanted current, the headroom and the fuse clamp | |
 
 - The start condition and "must stop" by peak protection are one test: whether the budget covers the minimum current.
-- A reading of an earlier quarter-hour would count its quarter-hour average against the new budget, and an old meter reading next to a newer charger reading would raise the limit. So without a new reading the setpoint holds, as [ADR 0007](adr/0007-safety-net-outside-ha-ems.md) says. With an empty cycle state every reading reported in the current quarter-hour is new. With peak protection off every reading is.
+- A reading of an earlier quarter-hour would count its quarter-hour average against the new budget, and an old meter reading next to a newer charger reading would raise the limit. So without a new reading the setpoint holds, as [ADR 0007](adr/0007-safety-net-outside-ha-ems.md) says. With an empty cycle state every reading reported in the current quarter-hour is new. With an empty cycle state and peak protection off, every reading is new.
 
 ### Step 10: AntiCyclingEngine
 
