@@ -8,7 +8,7 @@ With peak protection on, the config flow refuses a configuration without a mappe
 |---|---|
 | Config flow | Asks for neither the quarter-hour average nor the month peak |
 | Fixed | The input "respect peak" does not exist. Only the fuse clamp and the fallback on a stale meter limit Fixed |
-| Control cycle | Skips the headroom and the quarter-hour budget in every charge mode. The fuse clamp and the fallback on a stale meter ([ADR 0007](0007-safety-net-outside-ha-ems.md)) are unchanged. There is no start condition: after a stop only the cooldown applies |
+| Control cycle | Skips the headroom and the quarter-hour budget in every charge mode. The fuse clamp and the fallback on a stale meter ([ADR 0007](0007-safety-net-outside-ha-ems.md)) are unchanged. There is no start condition: after a stop only the cooldown applies. A quarter-hour boundary plays no part |
 
 ## Why
 

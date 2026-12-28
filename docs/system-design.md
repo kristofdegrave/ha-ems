@@ -108,7 +108,7 @@ Step 9 returns a limit, rounded down to a whole ampere, which of the values set 
 | Case | Limit | Signal |
 |---|---|---|
 | The meter is stale | The minimum current, whatever the charge mode wants | "Stale", with since when |
-| The meter gave no reading that is newer than the one the previous cycle used and reported in the current quarter-hour | None | "No new reading" |
+| The meter gave no reading that is newer than the one the previous cycle used and reported in the current quarter-hour. With peak protection off the quarter-hour plays no part: newer is enough | None | "No new reading" |
 | The fuse clamp is below the minimum current | The fuse clamp | "Must stop" |
 | The budget does not cover the minimum current, except with peak protection off and in Fixed with "respect peak" off | The lowest of the wanted current, the headroom and the fuse clamp | "Must stop" |
 | Peak protection is off, or Fixed with "respect peak" off | The lowest of the wanted current and the fuse clamp | |
@@ -159,6 +159,7 @@ Minimum current 6 A, maximum current 32 A, charger connection single-phase 230 V
 | The same, and a kettle adds 8.7 A | The fuse clamp is 40 − 4 − 16.7 = 19.3 A. Step 9: 19 A. Row 7: no "must stop" and no hold time |
 | The meter is silent for 25 s at a maximum age of 90 s | Step 9: "no new reading" in each cycle without a report since the one before. Row 5: the setpoint of the previous cycle |
 | The cycle of 14:15:00 still reads the quarter-hour average of the quarter-hour before | The same: row 5, until the meter reports in the new quarter-hour |
+| The same cycle with peak protection off: the last reading is of 14:14:59 | It is newer than the one the previous cycle used, so it is new. Step 9 applies the fuse clamp as in every cycle |
 | The meter goes stale at 14:00:10 while CapTar charges at 16 A | Row 3: 6 A. At 14:05:10 row 4: zero, and the cooldown runs to 14:07:10 |
 | The meter goes stale while ha-ems has stopped | Row 4: zero, also after the cooldown |
 | The meter is back at 14:03:00, before the stop | Normal control at once: row 7 when the limit is at least the minimum current |
