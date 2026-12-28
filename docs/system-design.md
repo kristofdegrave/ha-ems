@@ -155,7 +155,7 @@ Minimum current 6 A, maximum current 32 A, charger connection single-phase 230 V
 | A single-phase charger at 16 A on L1 of a 3 x 25 A grid connection, while L2 carries 24 A | The charger's current counts on every phase: L2 gives 25 − 4 − (24 − 16) = 13 A. Step 9: 13 A, and less in each next cycle until "must stop". The charger is not on L2, so this is stricter than needed |
 | The house draws 30.5 A | The fuse clamp is 5.5 A. Step 9: 5 A and "must stop". Row 6, in every charge mode |
 | Fixed 16 A with "respect peak" off and a kettle | Step 9 skips the headroom and the budget: 16 A. Row 7. The fuse clamp and "stale" still apply |
-| Peak protection is off, CapTar wants 32 A and the house draws 8 A | Step 9 skips the headroom and the budget. The fuse clamp is 40 − 4 − 8 = 28 A. Step 9: 28 A. Row 7 |
+| Peak protection is off, Fixed is set to 32 A and the house draws 8 A | Step 9 skips the headroom and the budget. The fuse clamp is 40 − 4 − 8 = 28 A. Step 9: 28 A. Row 7 |
 | The same, and a kettle adds 8.7 A | The fuse clamp is 40 − 4 − 16.7 = 19.3 A. Step 9: 19 A. Row 7: no "must stop" and no hold time |
 | The meter is silent for 25 s at a maximum age of 90 s | Step 9: "no new reading" in each cycle without a report since the one before. Row 5: the setpoint of the previous cycle |
 | The cycle of 14:15:00 still reads the quarter-hour average of the quarter-hour before | The same: row 5, until the meter reports in the new quarter-hour |

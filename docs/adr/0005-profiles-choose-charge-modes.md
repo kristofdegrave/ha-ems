@@ -1,6 +1,6 @@
 # Charging decisions: profiles choose charge modes
 
-ha-ems decides in two parts, so that a charge mode says how to charge and a profile says when. The planner sets the charge mode per quarter-hour as the active profile directs; under Manual the user sets it. The real-time loop runs that charge mode and guards the limits: the fuse clamp always, peak protection except in Fixed with respect peak off.
+ha-ems decides in two parts, so that a charge mode says how to charge and a profile says when. The planner sets the charge mode per quarter-hour as the active profile directs; under Manual the user sets it. The real-time loop runs that charge mode and guards the limits: the fuse clamp always, peak protection except in Fixed with respect peak off. With peak protection off, CapTar and "respect peak" do not exist and Fixed stands where this record gives CapTar ([ADR 0009](0009-peak-protection-is-a-setting.md)).
 
 ## Charge modes
 

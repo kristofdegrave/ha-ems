@@ -1,6 +1,6 @@
 # Objective: lowest cost, with the month peak as a price
 
-ha-ems minimises the energy cost of the house. Two limits are hard for the planner: the fuse clamp and the peak ceiling. Everything else, the month peak included, is a cost that the deadline may spend.
+ha-ems minimises the energy cost of the house. Two limits are hard for the planner: the fuse clamp and the peak ceiling. Everything else, the month peak included, is a cost that the deadline may spend. With peak protection off there is no peak ceiling and no peak target, and the planner follows [ADR 0009](0009-peak-protection-is-a-setting.md) instead.
 
 | Limit | Value | Who may exceed it |
 |---|---|---|
