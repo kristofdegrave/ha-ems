@@ -28,4 +28,7 @@ With peak protection on, the config flow refuses a configuration without a mappe
 - **Fixed at the maximum current, chosen by the planner, in the place of CapTar.** Rejected: Fixed would have two meanings, the user's current under Manual and the planner's elsewhere.
 - **A charge mode of its own that charges as fast as the fuse clamp allows.** Deferred: Fixed at the user's current is enough for a first version.
 - **A configured power limit for the house while peak protection is off.** Deferred: it would be a third limit next to the fuse clamp and peak protection. Until then a lower fuse rating limits the house, per phase.
+- **A saved CapTar that becomes Off, or a config flow that refuses "off" while CapTar is chosen.** Rejected: the car would stop charging unnoticed, or the config flow would have to read an input. Fixed always exists.
+- **The catch-up rule counting with the maximum current.** Rejected: the planner charges at the current of Fixed, so the rule would count on energy the grid cannot deliver in time.
+- **Facts that stay and are unknown, and settings that stay without effect.** Rejected for the same reasons as "respect peak".
 - **Off by default.** Rejected: a user with a billed month peak who skips the setting would be unprotected without knowing it.
