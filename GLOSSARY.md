@@ -149,7 +149,7 @@ The **charge mode** that charges at a current the user sets, from the **minimum 
 The **input** of **Fixed** that says whether it stays within the **headroom**. When off, only the **fuse clamp** and the fallback on a **stale** meter limit it. It exists only while **peak protection** is on.
 
 **CapTar**:
-The **charge mode** that charges as fast as the **headroom** allows.
+The **charge mode** that charges as fast as the **headroom** allows. It exists only while **peak protection** is on.
 
 **Off**:
 The **charge mode** that does not charge.
