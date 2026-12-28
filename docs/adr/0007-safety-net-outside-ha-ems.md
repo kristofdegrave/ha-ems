@@ -52,5 +52,5 @@ ha-ems has a "simulation" switch. While on, ha-ems computes everything and expos
 - **A current computed from the power per phase.** Rejected: the fuse carries the measured current, and a computed one is off by the voltage and the power factor.
 - **A setting for the phase of a single-phase charger.** Not chosen: counting its current on every phase is on the safe side and needs no setting. It is stricter than needed when another phase is the busiest.
 - **The month peak as one of the meter's entities.** Rejected: a value only the planner reads would stop charging 5 min after it went unavailable.
-- **The last month peak read, whatever its month.** Rejected: in a new month it would let the house set last month's peak again.
+- **The last value read of the month peak, whatever its month.** Rejected: in a new month it would let the house set the peak of the month before again.
 - **Requiring a signed current.** Rejected: a DSMR meter has none, and a template is no meter.
