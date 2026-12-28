@@ -110,7 +110,7 @@ Step 9 returns a limit, rounded down to a whole ampere, which of the values set 
 | The meter is stale | The minimum current, whatever the charge mode wants | "Stale", with since when |
 | The meter gave no reading that is newer than the one the previous cycle used and reported in the current quarter-hour. With peak protection off the quarter-hour plays no part: newer is enough | None | "No new reading" |
 | The fuse clamp is below the minimum current | The fuse clamp | "Must stop" |
-| The budget does not cover the minimum current, except with peak protection off and in Fixed with "respect peak" off | The lowest of the wanted current, the headroom and the fuse clamp | "Must stop" |
+| The budget does not cover the minimum current, except with peak protection off or in Fixed with "respect peak" off | The lowest of the wanted current, the headroom and the fuse clamp | "Must stop" |
 | Peak protection is off, or Fixed with "respect peak" off | The lowest of the wanted current and the fuse clamp | |
 | Any other case | The lowest of the wanted current, the headroom and the fuse clamp | |
 
