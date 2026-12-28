@@ -9,6 +9,7 @@ With peak protection on, the config flow refuses a configuration without a mappe
 | Config flow | Asks for neither the quarter-hour average nor the month peak |
 | CapTar | Does not exist: without peak protection there is no headroom to follow |
 | Fixed | The input "respect peak" does not exist. Only the fuse clamp and the fallback on a stale meter limit Fixed |
+| Planner | Where [ADR 0005](0005-profiles-choose-charge-modes.md) gives CapTar, a quarter-hour chosen for the grid and below the SOC floor, the planner gives Fixed, at the current the user set for Fixed |
 | Control cycle | Skips the headroom and the quarter-hour budget in every charge mode. The fuse clamp and the fallback on a stale meter ([ADR 0007](0007-safety-net-outside-ha-ems.md)) are unchanged. There is no start condition: after a stop only the cooldown applies. A quarter-hour boundary plays no part |
 
 ## Why
@@ -23,5 +24,7 @@ With peak protection on, the config flow refuses a configuration without a mappe
 - **The control cycle unchanged, with a peak limit without bound from the planner.** Rejected: the control cycle would still read the quarter-hour average, so its mapping would stay required.
 - **"Respect peak" kept as an input without effect, or as an unavailable one.** Rejected: a switch that is on while no peak is respected misleads, and an entity that stays unavailable reads as a fault.
 - **CapTar kept, charging as fast as the fuse clamp allows.** Rejected: a charge mode named after the capacity tariff makes no sense without peak protection.
+- **Fixed at the maximum current, chosen by the planner, in the place of CapTar.** Rejected: Fixed would have two meanings, the user's current under Manual and the planner's elsewhere.
+- **A charge mode of its own that charges as fast as the fuse clamp allows.** Deferred: Fixed at the user's current is enough for a first version.
 - **A configured power limit for the house while peak protection is off.** Deferred: it would be a third limit next to the fuse clamp and peak protection. Until then a lower fuse rating limits the house, per phase.
 - **Off by default.** Rejected: a user with a billed month peak who skips the setting would be unprotected without knowing it.
