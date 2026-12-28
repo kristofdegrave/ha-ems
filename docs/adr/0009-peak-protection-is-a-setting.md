@@ -2,10 +2,12 @@
 
 A grid connection whose month peak is not billed has no peak to guard. Peak protection is therefore a setting of the grid connection, set in the config flow and on by default: the user maps what it needs, or turns it off explicitly.
 
-| Peak protection | The config flow |
+With peak protection on, the config flow refuses a configuration without a mapped quarter-hour average and a mapped month peak.
+
+| Part | With peak protection off |
 |---|---|
-| On | Refuses a configuration without a mapped quarter-hour average and a mapped month peak |
-| Off | Asks for neither |
+| Config flow | Asks for neither the quarter-hour average nor the month peak |
+| Control cycle | Skips the headroom and the quarter-hour budget in every charge mode. The fuse clamp and the fallback on a stale meter ([ADR 0007](0007-safety-net-outside-ha-ems.md)) are unchanged. There is no start condition: after a stop only the cooldown applies |
 
 ## Why
 
@@ -16,4 +18,5 @@ A grid connection whose month peak is not billed has no peak to guard. Peak prot
 
 - **No setting: no quarter-hour average mapped means no peak protection.** Rejected: a forgotten mapping would silently remove the protection.
 - **An input, a switch owned by ha-ems.** Rejected: nothing can demand the mapped entities when it is turned on, and an automation or a wrong tap would silently remove the protection.
+- **The control cycle unchanged, with a peak limit without bound from the planner.** Rejected: the control cycle would still read the quarter-hour average, so its mapping would stay required.
 - **Off by default.** Rejected: a user with a billed month peak who skips the setting would be unprotected without knowing it.
