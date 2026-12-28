@@ -7,6 +7,7 @@ With peak protection on, the config flow refuses a configuration without a mappe
 | Part | With peak protection off |
 |---|---|
 | Config flow | Asks for neither the quarter-hour average nor the month peak |
+| Fixed | The input "respect peak" does not exist. Only the fuse clamp and the fallback on a stale meter limit Fixed |
 | Control cycle | Skips the headroom and the quarter-hour budget in every charge mode. The fuse clamp and the fallback on a stale meter ([ADR 0007](0007-safety-net-outside-ha-ems.md)) are unchanged. There is no start condition: after a stop only the cooldown applies |
 
 ## Why
@@ -19,5 +20,6 @@ With peak protection on, the config flow refuses a configuration without a mappe
 - **No setting: no quarter-hour average mapped means no peak protection.** Rejected: a forgotten mapping would silently remove the protection.
 - **An input, a switch owned by ha-ems.** Rejected: nothing can demand the mapped entities when it is turned on, and an automation or a wrong tap would silently remove the protection.
 - **The control cycle unchanged, with a peak limit without bound from the planner.** Rejected: the control cycle would still read the quarter-hour average, so its mapping would stay required.
+- **"Respect peak" kept as an input without effect, or as an unavailable one.** Rejected: a switch that is on while no peak is respected misleads, and an entity that stays unavailable reads as a fault.
 - **A configured power limit for the house while peak protection is off.** Deferred: it would be a third limit next to the fuse clamp and peak protection. Until then a lower fuse rating limits the house, per phase.
 - **Off by default.** Rejected: a user with a billed month peak who skips the setting would be unprotected without knowing it.
