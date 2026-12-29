@@ -1,6 +1,6 @@
 # Safety net: ha-ems guards, the charger falls back
 
-ha-ems applies the fuse clamp and peak protection in every control cycle, but it reacts in seconds and can hang or restart, so it is not the last line of defence. The fallback lives in the charger, and ha-ems exposes the fact that lets it trigger. This record also fixes what ha-ems does on stale readings and in simulation.
+ha-ems applies the fuse clamp and peak protection in every control cycle, but it reacts in seconds and can hang or restart, so it is not the last line of defence. The fallback lives in the charger, and ha-ems exposes the fact that lets it trigger. This record also fixes what ha-ems does on stale readings and in simulation. With peak protection off, peak protection, the start condition and the month peak play no part ([ADR 0009](0009-peak-protection-is-a-setting.md)).
 
 | Layer | Owner | Behaviour |
 |---|---|---|

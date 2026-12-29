@@ -79,7 +79,7 @@ The power kept free under the **peak limit** to absorb sudden rises of the **hou
 The energy the house may still import in the current quarter-hour of the grid operator without exceeding the **peak limit**.
 
 **Peak protection**:
-Keeping every quarter-hour within the **peak limit** by steering the **flexible assets**. **Fixed** with **respect peak** off is exempt.
+Keeping every quarter-hour within the **peak limit** by steering the **flexible assets**. A setting turns it off for a grid connection whose **month peak** is not billed. **Fixed** with **respect peak** off is exempt.
 
 **Charger draw**:
 The power the charger takes now, as ha-ems counts it: never more than the **setpoint** allows.
@@ -146,10 +146,10 @@ The **charge mode** that follows the **solar surplus** with no grid top-up outsi
 The **charge mode** that charges at a current the user sets, from the **minimum current** to the **maximum current**.
 
 **Respect peak**:
-The **input** of **Fixed** that says whether it stays within the **headroom**. When off, only the **fuse clamp** and the fallback on a **stale** meter limit it.
+The **input** of **Fixed** that says whether it stays within the **headroom**. When off, only the **fuse clamp** and the fallback on a **stale** meter limit it. It exists only while **peak protection** is on.
 
 **CapTar**:
-The **charge mode** that charges as fast as the **headroom** allows.
+The **charge mode** that charges as fast as the **headroom** allows. It exists only while **peak protection** is on.
 
 **Off**:
 The **charge mode** that does not charge.
@@ -172,7 +172,7 @@ _Avoid_: Cheapest
 The **profile**, to come with the **home battery**, that gives it the **solar surplus** before the car.
 
 **Catch-up rule**:
-The rule that waiting for sun is allowed only while the grid can still deliver the missing energy under the **peak target**: before the **deadline** in **Optimized**, before the **deadline** minus the **time margin** in **Deadline first**.
+The rule that waiting for sun is allowed only while the grid can still deliver the missing energy under the **peak target**: before the **deadline** in **Optimized**, before the **deadline** minus the **time margin** in **Deadline first**. With **peak protection** off it counts with the current the user set for **Fixed**.
 
 **Planner**:
 The slow layer of ha-ems, which sets the **charge mode** as the active **profile** directs, by planning the quarter-hours of the **horizon** that charge from the grid.
